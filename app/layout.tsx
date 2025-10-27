@@ -7,9 +7,13 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "v0 App",
-  description: "Created with v0",
-  generator: "v0.app",
+  title: "Hades Portal",
+  description: "Track your guild's progress in Soul Arena",
+  icons: {
+    icon: "/hades.webp",
+    shortcut: "/hades.webp",
+    apple: "/hades.webp",
+  },
 };
 
 export default function RootLayout({
