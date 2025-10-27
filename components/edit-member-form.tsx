@@ -71,6 +71,21 @@ interface Progress {
   mimic_black: number | string;
   mimic_blue: number | string;
   mimic_purple: number | string;
+  book_progress?: number | string;
+  book2_progress?: number | string;
+  book3_progress?: number | string;
+  strength_1?: number | string;
+  strength_2?: number | string;
+  strength_3?: number | string;
+  strength_4?: number | string;
+  agility_1?: number | string;
+  agility_2?: number | string;
+  agility_3?: number | string;
+  agility_4?: number | string;
+  intelligence_1?: number | string;
+  intelligence_2?: number | string;
+  intelligence_3?: number | string;
+  intelligence_4?: number | string;
   artifacts?: Record<string, number>;
 }
 
@@ -113,6 +128,21 @@ export function EditMemberForm({ member }: { member: Member }) {
     mimic_black: 0,
     mimic_blue: 0,
     mimic_purple: 0,
+    book_progress: "0",
+    book2_progress: "0",
+    book3_progress: "0",
+    strength_1: "0",
+    strength_2: "0",
+    strength_3: "0",
+    strength_4: "0",
+    agility_1: "0",
+    agility_2: "0",
+    agility_3: "0",
+    agility_4: "0",
+    intelligence_1: "0",
+    intelligence_2: "0",
+    intelligence_3: "0",
+    intelligence_4: "0",
     artifacts: {},
   };
 
@@ -144,17 +174,25 @@ export function EditMemberForm({ member }: { member: Member }) {
     });
   };
 
+  // Helper function for decimal fields (books)
+  const handleDecimalChange = (field: keyof typeof progress, value: string) => {
+    setProgress({
+      ...progress,
+      [field]: value === "" ? "" : value,
+    });
+  };
+
   // Helper function to handle blur and set minimum if empty
   const handleNumberBlur = (
     field: keyof typeof progress,
-    defaultValue: number
+    defaultValue: number | string
   ) => {
     const val = progress[field];
     if (
       val === "" ||
       val === undefined ||
       val === null ||
-      Number.isNaN(Number(val))
+      (typeof val !== "string" && Number.isNaN(Number(val)))
     ) {
       setProgress({
         ...progress,
@@ -252,6 +290,96 @@ export function EditMemberForm({ member }: { member: Member }) {
         typeof progress.mimic_purple === "string"
           ? parseInt(progress.mimic_purple) || 0
           : progress.mimic_purple,
+      book_progress:
+        typeof progress.book_progress === "string"
+          ? parseFloat(progress.book_progress) || 0
+          : typeof progress.book_progress === "number"
+          ? progress.book_progress
+          : 0,
+      book2_progress:
+        typeof progress.book2_progress === "string"
+          ? parseFloat(progress.book2_progress) || 0
+          : typeof progress.book2_progress === "number"
+          ? progress.book2_progress
+          : 0,
+      book3_progress:
+        typeof progress.book3_progress === "string"
+          ? parseFloat(progress.book3_progress) || 0
+          : typeof progress.book3_progress === "number"
+          ? progress.book3_progress
+          : 0,
+      strength_1:
+        typeof progress.strength_1 === "string"
+          ? parseInt(progress.strength_1) || 0
+          : typeof progress.strength_1 === "number"
+          ? progress.strength_1
+          : 0,
+      strength_2:
+        typeof progress.strength_2 === "string"
+          ? parseInt(progress.strength_2) || 0
+          : typeof progress.strength_2 === "number"
+          ? progress.strength_2
+          : 0,
+      strength_3:
+        typeof progress.strength_3 === "string"
+          ? parseInt(progress.strength_3) || 0
+          : typeof progress.strength_3 === "number"
+          ? progress.strength_3
+          : 0,
+      strength_4:
+        typeof progress.strength_4 === "string"
+          ? parseInt(progress.strength_4) || 0
+          : typeof progress.strength_4 === "number"
+          ? progress.strength_4
+          : 0,
+      agility_1:
+        typeof progress.agility_1 === "string"
+          ? parseInt(progress.agility_1) || 0
+          : typeof progress.agility_1 === "number"
+          ? progress.agility_1
+          : 0,
+      agility_2:
+        typeof progress.agility_2 === "string"
+          ? parseInt(progress.agility_2) || 0
+          : typeof progress.agility_2 === "number"
+          ? progress.agility_2
+          : 0,
+      agility_3:
+        typeof progress.agility_3 === "string"
+          ? parseInt(progress.agility_3) || 0
+          : typeof progress.agility_3 === "number"
+          ? progress.agility_3
+          : 0,
+      agility_4:
+        typeof progress.agility_4 === "string"
+          ? parseInt(progress.agility_4) || 0
+          : typeof progress.agility_4 === "number"
+          ? progress.agility_4
+          : 0,
+      intelligence_1:
+        typeof progress.intelligence_1 === "string"
+          ? parseInt(progress.intelligence_1) || 0
+          : typeof progress.intelligence_1 === "number"
+          ? progress.intelligence_1
+          : 0,
+      intelligence_2:
+        typeof progress.intelligence_2 === "string"
+          ? parseInt(progress.intelligence_2) || 0
+          : typeof progress.intelligence_2 === "number"
+          ? progress.intelligence_2
+          : 0,
+      intelligence_3:
+        typeof progress.intelligence_3 === "string"
+          ? parseInt(progress.intelligence_3) || 0
+          : typeof progress.intelligence_3 === "number"
+          ? progress.intelligence_3
+          : 0,
+      intelligence_4:
+        typeof progress.intelligence_4 === "string"
+          ? parseInt(progress.intelligence_4) || 0
+          : typeof progress.intelligence_4 === "number"
+          ? progress.intelligence_4
+          : 0,
     };
 
     try {
@@ -376,7 +504,7 @@ export function EditMemberForm({ member }: { member: Member }) {
           </div>
 
           <Tabs defaultValue="main" className="w-full">
-            <TabsList className="grid w-full grid-cols-4 bg-slate-800/50">
+            <TabsList className="grid w-full grid-cols-6 bg-slate-800/50">
               <TabsTrigger
                 value="main"
                 className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
@@ -394,6 +522,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                 className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
               >
                 Mimic
+              </TabsTrigger>
+              <TabsTrigger
+                value="books"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
+              >
+                Books
+              </TabsTrigger>
+              <TabsTrigger
+                value="stats"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
+              >
+                Relics
               </TabsTrigger>
               <TabsTrigger
                 value="artifacts"
@@ -482,8 +622,18 @@ export function EditMemberForm({ member }: { member: Member }) {
             <TabsContent value="tomb" className="space-y-4 pt-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_elf" className="text-slate-300">
-                    Tomb - Elf (1-1000)
+                  <Label
+                    htmlFor="tomb_elf"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/elf.webp"
+                      alt="Elf"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Elf (1-1000)
                   </Label>
                   <Input
                     id="tomb_elf"
@@ -499,8 +649,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_human" className="text-slate-300">
-                    Tomb - Human (1-1000)
+                  <Label
+                    htmlFor="tomb_human"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/human.webp"
+                      alt="Human"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Human (1-1000)
                   </Label>
                   <Input
                     id="tomb_human"
@@ -516,8 +676,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_horde" className="text-slate-300">
-                    Tomb - Horde (1-1000)
+                  <Label
+                    htmlFor="tomb_horde"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/horde.webp"
+                      alt="Horde"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Horde (1-1000)
                   </Label>
                   <Input
                     id="tomb_horde"
@@ -533,8 +703,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_ld" className="text-slate-300">
-                    Tomb - L/D (1-1000)
+                  <Label
+                    htmlFor="tomb_ld"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/ld.webp"
+                      alt="L/D"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    L/D (1-1000)
                   </Label>
                   <Input
                     id="tomb_ld"
@@ -550,8 +730,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_undead" className="text-slate-300">
-                    Tomb - Undead (1-1000)
+                  <Label
+                    htmlFor="tomb_undead"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/undead.webp"
+                      alt="Undead"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Undead (1-1000)
                   </Label>
                   <Input
                     id="tomb_undead"
@@ -572,8 +762,18 @@ export function EditMemberForm({ member }: { member: Member }) {
             <TabsContent value="mimic" className="space-y-4 pt-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_white" className="text-slate-300">
-                    Mimic - White (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_white"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/white.webp"
+                      alt="White"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    White (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_white"
@@ -589,8 +789,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_red" className="text-slate-300">
-                    Mimic - Red (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_red"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/red.webp"
+                      alt="Red"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Red (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_red"
@@ -606,8 +816,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_green" className="text-slate-300">
-                    Mimic - Green (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_green"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/green.webp"
+                      alt="Green"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Green (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_green"
@@ -623,8 +843,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_black" className="text-slate-300">
-                    Mimic - Black (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_black"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/black.webp"
+                      alt="Black"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Black (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_black"
@@ -640,8 +870,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_blue" className="text-slate-300">
-                    Mimic - Blue (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_blue"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/blue.webp"
+                      alt="Blue"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Blue (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_blue"
@@ -657,8 +897,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="mimic_purple" className="text-slate-300">
-                    Mimic - Purple (0-1,000,000,000,000)
+                  <Label
+                    htmlFor="mimic_purple"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/purple.webp"
+                      alt="Purple"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Purple (0-1,000,000,000,000)
                   </Label>
                   <Input
                     id="mimic_purple"
@@ -672,6 +922,409 @@ export function EditMemberForm({ member }: { member: Member }) {
                     onBlur={() => handleNumberBlur("mimic_purple", 0)}
                     className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="books" className="space-y-4 pt-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="book_progress"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    Book of Heroes (0-100%)
+                    <Image
+                      src="/assetsoul/book/book.webp"
+                      alt="Book of Heroes"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                  </Label>
+                  <Input
+                    id="book_progress"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={progress.book_progress ?? ""}
+                    onChange={(e) =>
+                      handleDecimalChange("book_progress", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("book_progress", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="book2_progress"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    Book of Light (0-100%)
+                    <Image
+                      src="/assetsoul/book/book2.webp"
+                      alt="Book of Light"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                  </Label>
+                  <Input
+                    id="book2_progress"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={progress.book2_progress ?? ""}
+                    onChange={(e) =>
+                      handleDecimalChange("book2_progress", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("book2_progress", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="book3_progress"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    Book of Darkness (0-100%)
+                    <Image
+                      src="/assetsoul/book/book3.webp"
+                      alt="Book of Darkness"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                  </Label>
+                  <Input
+                    id="book3_progress"
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.01"
+                    value={progress.book3_progress ?? ""}
+                    onChange={(e) =>
+                      handleDecimalChange("book3_progress", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("book3_progress", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="stats" className="space-y-6 pt-4">
+              {/* Strength */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                  <Image
+                    src="/assetsoul/type/strenght.webp"
+                    alt="Strength"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
+                  Strength (1-60)
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/str1.webp"
+                      alt="STR 1"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="strength_1"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.strength_1 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("strength_1", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("strength_1", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/str2.webp"
+                      alt="STR 2"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="strength_2"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.strength_2 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("strength_2", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("strength_2", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/str3.webp"
+                      alt="STR 3"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="strength_3"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.strength_3 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("strength_3", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("strength_3", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/str4.webp"
+                      alt="STR 4"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="strength_4"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.strength_4 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("strength_4", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("strength_4", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Agility */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                  <Image
+                    src="/assetsoul/type/agility.webp"
+                    alt="Agility"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
+                  Agility (1-60)
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/agi1.webp"
+                      alt="AGI 1"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="agility_1"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.agility_1 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("agility_1", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("agility_1", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/agi2.webp"
+                      alt="AGI 2"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="agility_2"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.agility_2 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("agility_2", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("agility_2", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/agi3.webp"
+                      alt="AGI 3"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="agility_3"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.agility_3 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("agility_3", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("agility_3", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/agi4.webp"
+                      alt="AGI 4"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="agility_4"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.agility_4 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("agility_4", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("agility_4", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Intelligence */}
+              <div className="space-y-3">
+                <h3 className="text-lg font-semibold text-slate-200 flex items-center gap-2">
+                  <Image
+                    src="/assetsoul/type/intelligence.webp"
+                    alt="Intelligence"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
+                  Intelligence (1-60)
+                </h3>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/int1.webp"
+                      alt="INT 1"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="intelligence_1"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.intelligence_1 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("intelligence_1", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("intelligence_1", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/int2.webp"
+                      alt="INT 2"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="intelligence_2"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.intelligence_2 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("intelligence_2", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("intelligence_2", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/int3.webp"
+                      alt="INT 3"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="intelligence_3"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.intelligence_3 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("intelligence_3", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("intelligence_3", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <Image
+                      src="/assetsoul/relics/int4.webp"
+                      alt="INT 4"
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <Input
+                      id="intelligence_4"
+                      type="number"
+                      min="0"
+                      max="60"
+                      placeholder="1-60"
+                      value={progress.intelligence_4 ?? ""}
+                      onChange={(e) =>
+                        handleNumberChange("intelligence_4", e.target.value)
+                      }
+                      onBlur={() => handleNumberBlur("intelligence_4", "0")}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 w-20"
+                    />
+                  </div>
                 </div>
               </div>
             </TabsContent>

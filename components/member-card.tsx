@@ -1,6 +1,12 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import Link from "next/link";
 import { Edit, TrendingUp } from "lucide-react";
 import Image from "next/image";
@@ -21,6 +27,21 @@ interface Progress {
   mimic_black: number;
   mimic_blue: number;
   mimic_purple: number;
+  book_progress?: number;
+  book2_progress?: number;
+  book3_progress?: number;
+  strength_1?: number;
+  strength_2?: number;
+  strength_3?: number;
+  strength_4?: number;
+  agility_1?: number;
+  agility_2?: number;
+  agility_3?: number;
+  agility_4?: number;
+  intelligence_1?: number;
+  intelligence_2?: number;
+  intelligence_3?: number;
+  intelligence_4?: number;
   artifacts?: Record<string, number>;
 }
 
@@ -62,14 +83,73 @@ export function MemberCard({ member }: { member: Member }) {
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <CardTitle className="text-xl text-slate-100">
-              {member.name}
-            </CardTitle>
-            {member.power !== undefined && (
-              <p className="text-sm text-slate-400 mt-1">
-                GVG Power: {member.power.toLocaleString()}
-              </p>
-            )}
+            <div className="flex items-center gap-2 flex-wrap">
+              <CardTitle className="text-xl text-slate-100">
+                {member.name}
+              </CardTitle>
+              {member.power !== undefined && (
+                <span className="text-sm text-slate-400">
+                  GVG Power: {member.power.toLocaleString()}
+                </span>
+              )}
+            </div>
+            {progress.book_progress !== undefined ||
+            progress.book2_progress !== undefined ||
+            progress.book3_progress !== undefined ? (
+              <div className="flex items-center gap-3 mt-2">
+                {progress.book_progress !== undefined && (
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/book/book.webp"
+                      alt="Book of Heroes"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-xs text-slate-400">
+                      {typeof progress.book_progress === "number"
+                        ? progress.book_progress.toFixed(2).replace(".", ",")
+                        : progress.book_progress}
+                      %
+                    </span>
+                  </div>
+                )}
+                {progress.book2_progress !== undefined && (
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/book/book2.webp"
+                      alt="Book of Light"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-xs text-slate-400">
+                      {typeof progress.book2_progress === "number"
+                        ? progress.book2_progress.toFixed(2).replace(".", ",")
+                        : progress.book2_progress}
+                      %
+                    </span>
+                  </div>
+                )}
+                {progress.book3_progress !== undefined && (
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/book/book3.webp"
+                      alt="Book of Darkness"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-xs text-slate-400">
+                      {typeof progress.book3_progress === "number"
+                        ? progress.book3_progress.toFixed(2).replace(".", ",")
+                        : progress.book3_progress}
+                      %
+                    </span>
+                  </div>
+                )}
+              </div>
+            ) : null}
           </div>
           <Link href={`/dashboard/edit/${member.id}`}>
             <Button
@@ -114,36 +194,15 @@ export function MemberCard({ member }: { member: Member }) {
         </div>
 
         <div className="space-y-2 border-t border-slate-700/30 pt-4">
-          <p className="text-xs font-semibold uppercase text-slate-400">
-            Tomb Progress
-          </p>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            <div className="flex justify-between">
-              <span className="text-slate-400">Elf</span>
-              <span className="text-slate-200">{progress.tomb_elf}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Human</span>
-              <span className="text-slate-200">{progress.tomb_human}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Horde</span>
-              <span className="text-slate-200">{progress.tomb_horde}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">L/D</span>
-              <span className="text-slate-200">{progress.tomb_ld}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-slate-400">Undead</span>
-              <span className="text-slate-200">{progress.tomb_undead}</span>
-            </div>
-          </div>
-        </div>
-
-        <div className="space-y-2 border-t border-slate-700/30 pt-4">
-          <p className="text-xs font-semibold uppercase text-slate-400">
+          <p className="text-xs font-semibold uppercase text-slate-400 flex items-center gap-2">
             Mimic Scores (Max)
+            <Image
+              src="/assetsoul/red.webp"
+              alt="red mimic"
+              width={20}
+              height={20}
+              className="rounded"
+            />
           </p>
           <div className="grid grid-cols-3 gap-2 text-xs">
             <div className="flex flex-col">
@@ -185,31 +244,401 @@ export function MemberCard({ member }: { member: Member }) {
           </div>
         </div>
 
-        {progress.artifacts && Object.keys(progress.artifacts).length > 0 && (
-          <div className="space-y-2 border-t border-slate-700/30 pt-4">
-            <p className="text-xs font-semibold uppercase text-slate-400">
-              Artifacts
-            </p>
-            <div className="flex flex-wrap gap-2">
-              {Object.entries(progress.artifacts)
-                .filter(([_, count]) => count > 0)
-                .map(([artifact, count]) => (
-                  <div key={artifact} className="flex items-center gap-1">
+        <div className="border-t border-slate-700/30 pt-4">
+          <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="tomb-progress" className="border-none">
+              <AccordionTrigger className="text-xs font-semibold uppercase text-slate-400 hover:no-underline">
+                <div className="flex items-center gap-1">
+                  <span>Tomb Progress</span>
+                  <div className="flex gap-1 ml-2">
                     <Image
-                      src={`/assetsoul/artifact/${artifact}.webp`}
-                      alt={artifact}
-                      width={32}
-                      height={32}
+                      src="/assetsoul/elf.webp"
+                      alt="elf"
+                      width={16}
+                      height={16}
                       className="rounded"
                     />
-                    {count > 1 && (
-                      <span className="text-xs text-slate-400">x{count}</span>
-                    )}
+                    <Image
+                      src="/assetsoul/human.webp"
+                      alt="human"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <Image
+                      src="/assetsoul/horde.webp"
+                      alt="horde"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <Image
+                      src="/assetsoul/undead.webp"
+                      alt="undead"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <Image
+                      src="/assetsoul/ld.webp"
+                      alt="ld"
+                      width={12}
+                      height={12}
+                      className="rounded"
+                    />
                   </div>
-                ))}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>
+                <div className="grid grid-cols-2 gap-2 text-sm mt-2">
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Elf</span>
+                    <span className="text-slate-200">{progress.tomb_elf}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Human</span>
+                    <span className="text-slate-200">
+                      {progress.tomb_human}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Horde</span>
+                    <span className="text-slate-200">
+                      {progress.tomb_horde}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">L/D</span>
+                    <span className="text-slate-200">{progress.tomb_ld}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-400">Undead</span>
+                    <span className="text-slate-200">
+                      {progress.tomb_undead}
+                    </span>
+                  </div>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </div>
+
+        {/* Artifacts and Relics */}
+        {(progress.artifacts && Object.keys(progress.artifacts).length > 0) ||
+        progress.agility_1 !== undefined ||
+        progress.agility_2 !== undefined ||
+        progress.agility_3 !== undefined ||
+        progress.agility_4 !== undefined ||
+        progress.intelligence_1 !== undefined ||
+        progress.intelligence_2 !== undefined ||
+        progress.intelligence_3 !== undefined ||
+        progress.intelligence_4 !== undefined ||
+        progress.strength_1 !== undefined ||
+        progress.strength_2 !== undefined ||
+        progress.strength_3 !== undefined ||
+        progress.strength_4 !== undefined ? (
+          <div className="border-t border-slate-700/30 pt-4">
+            <div className="flex flex-col md:flex-row gap-4">
+              {/* Artifacts */}
+              {progress.artifacts &&
+                Object.keys(progress.artifacts).length > 0 && (
+                  <div className="flex-1 space-y-2">
+                    <p className="text-xs font-semibold uppercase text-slate-400">
+                      Artifacts
+                      {": "}
+                      {Object.values(progress.artifacts).reduce(
+                        (sum, count) => sum + count,
+                        0
+                      )}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {Object.entries(progress.artifacts)
+                        .filter(([_, count]) => count > 0)
+                        .map(([artifact, count]) => (
+                          <div
+                            key={artifact}
+                            className="flex items-center gap-1"
+                          >
+                            <Image
+                              src={`/assetsoul/artifact/${artifact}.webp`}
+                              alt={artifact}
+                              width={32}
+                              height={32}
+                              className="rounded"
+                            />
+                            {count > 1 && (
+                              <span className="text-xs text-slate-400">
+                                x{count}
+                              </span>
+                            )}
+                          </div>
+                        ))}
+                    </div>
+                  </div>
+                )}
+
+              {/* Vertical Divider */}
+              {progress.artifacts &&
+                Object.keys(progress.artifacts).length > 0 &&
+                (progress.agility_1 !== undefined ||
+                  progress.agility_2 !== undefined ||
+                  progress.agility_3 !== undefined ||
+                  progress.agility_4 !== undefined ||
+                  progress.intelligence_1 !== undefined ||
+                  progress.intelligence_2 !== undefined ||
+                  progress.intelligence_3 !== undefined ||
+                  progress.intelligence_4 !== undefined ||
+                  progress.strength_1 !== undefined ||
+                  progress.strength_2 !== undefined ||
+                  progress.strength_3 !== undefined ||
+                  progress.strength_4 !== undefined) && (
+                  <div className="hidden md:block w-px bg-slate-700/30"></div>
+                )}
+
+              {/* Relics */}
+              {(progress.agility_1 !== undefined ||
+                progress.agility_2 !== undefined ||
+                progress.agility_3 !== undefined ||
+                progress.agility_4 !== undefined ||
+                progress.intelligence_1 !== undefined ||
+                progress.intelligence_2 !== undefined ||
+                progress.intelligence_3 !== undefined ||
+                progress.intelligence_4 !== undefined ||
+                progress.strength_1 !== undefined ||
+                progress.strength_2 !== undefined ||
+                progress.strength_3 !== undefined ||
+                progress.strength_4 !== undefined) && (
+                <div className="flex-1 space-y-3">
+                  <p className="text-xs font-semibold uppercase text-slate-400">
+                    Relics
+                  </p>
+
+                  {/* Agility */}
+                  {(progress.agility_1 !== undefined ||
+                    progress.agility_2 !== undefined ||
+                    progress.agility_3 !== undefined ||
+                    progress.agility_4 !== undefined) && (
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/agility.webp"
+                        alt="Agility"
+                        width={20}
+                        height={20}
+                        className="rounded"
+                      />
+                      <div className="flex items-center gap-1">
+                        {progress.agility_1 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/agi1.webp"
+                              alt="AGI 1"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.agility_1}
+                            </span>
+                          </div>
+                        )}
+                        {progress.agility_2 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/agi2.webp"
+                              alt="AGI 2"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.agility_2}
+                            </span>
+                          </div>
+                        )}
+                        {progress.agility_3 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/agi3.webp"
+                              alt="AGI 3"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.agility_3}
+                            </span>
+                          </div>
+                        )}
+                        {progress.agility_4 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/agi4.webp"
+                              alt="AGI 4"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.agility_4}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Intelligence */}
+                  {(progress.intelligence_1 !== undefined ||
+                    progress.intelligence_2 !== undefined ||
+                    progress.intelligence_3 !== undefined ||
+                    progress.intelligence_4 !== undefined) && (
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/intelligence.webp"
+                        alt="Intelligence"
+                        width={20}
+                        height={20}
+                        className="rounded"
+                      />
+                      <div className="flex items-center gap-1">
+                        {progress.intelligence_1 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/int1.webp"
+                              alt="INT 1"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.intelligence_1}
+                            </span>
+                          </div>
+                        )}
+                        {progress.intelligence_2 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/int2.webp"
+                              alt="INT 2"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.intelligence_2}
+                            </span>
+                          </div>
+                        )}
+                        {progress.intelligence_3 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/int3.webp"
+                              alt="INT 3"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.intelligence_3}
+                            </span>
+                          </div>
+                        )}
+                        {progress.intelligence_4 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/int4.webp"
+                              alt="INT 4"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.intelligence_4}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Strength */}
+                  {(progress.strength_1 !== undefined ||
+                    progress.strength_2 !== undefined ||
+                    progress.strength_3 !== undefined ||
+                    progress.strength_4 !== undefined) && (
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/strenght.webp"
+                        alt="Strength"
+                        width={20}
+                        height={20}
+                        className="rounded"
+                      />
+                      <div className="flex items-center gap-1">
+                        {progress.strength_1 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/str1.webp"
+                              alt="STR 1"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.strength_1}
+                            </span>
+                          </div>
+                        )}
+                        {progress.strength_2 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/str2.webp"
+                              alt="STR 2"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.strength_2}
+                            </span>
+                          </div>
+                        )}
+                        {progress.strength_3 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/str3.webp"
+                              alt="STR 3"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.strength_3}
+                            </span>
+                          </div>
+                        )}
+                        {progress.strength_4 !== undefined && (
+                          <div className="flex items-center gap-1">
+                            <Image
+                              src="/assetsoul/relics/str4.webp"
+                              alt="STR 4"
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs text-slate-300">
+                              {progress.strength_4}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        )}
+        ) : null}
       </CardContent>
     </Card>
   );

@@ -63,6 +63,21 @@ export default function AddMemberPage() {
   const [mimicBlack, setMimicBlack] = useState("0");
   const [mimicBlue, setMimicBlue] = useState("0");
   const [mimicPurple, setMimicPurple] = useState("0");
+  const [bookProgress, setBookProgress] = useState("0");
+  const [book2Progress, setBook2Progress] = useState("0");
+  const [book3Progress, setBook3Progress] = useState("0");
+  const [strength1, setStrength1] = useState("0");
+  const [strength2, setStrength2] = useState("0");
+  const [strength3, setStrength3] = useState("0");
+  const [strength4, setStrength4] = useState("0");
+  const [agility1, setAgility1] = useState("0");
+  const [agility2, setAgility2] = useState("0");
+  const [agility3, setAgility3] = useState("0");
+  const [agility4, setAgility4] = useState("0");
+  const [intelligence1, setIntelligence1] = useState("0");
+  const [intelligence2, setIntelligence2] = useState("0");
+  const [intelligence3, setIntelligence3] = useState("0");
+  const [intelligence4, setIntelligence4] = useState("0");
   const [artifacts, setArtifacts] = useState<Record<string, number>>({});
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -95,6 +110,21 @@ export default function AddMemberPage() {
           mimic_black: parseInt(mimicBlack),
           mimic_blue: parseInt(mimicBlue),
           mimic_purple: parseInt(mimicPurple),
+          book_progress: parseInt(bookProgress),
+          book2_progress: parseInt(book2Progress),
+          book3_progress: parseInt(book3Progress),
+          strength_1: parseInt(strength1),
+          strength_2: parseInt(strength2),
+          strength_3: parseInt(strength3),
+          strength_4: parseInt(strength4),
+          agility_1: parseInt(agility1),
+          agility_2: parseInt(agility2),
+          agility_3: parseInt(agility3),
+          agility_4: parseInt(agility4),
+          intelligence_1: parseInt(intelligence1),
+          intelligence_2: parseInt(intelligence2),
+          intelligence_3: parseInt(intelligence3),
+          intelligence_4: parseInt(intelligence4),
           artifacts,
         }),
       });
@@ -282,12 +312,26 @@ export default function AddMemberPage() {
                           ld: tombLd,
                           undead: tombUndead,
                         };
+                        const images = {
+                          elf: "/assetsoul/elf.webp",
+                          human: "/assetsoul/human.webp",
+                          horde: "/assetsoul/horde.webp",
+                          ld: "/assetsoul/ld.webp",
+                          undead: "/assetsoul/undead.webp",
+                        };
                         return (
                           <div key={race} className="space-y-2">
                             <Label
                               htmlFor={`tomb${race}`}
-                              className="text-slate-300 capitalize text-sm"
+                              className="text-slate-300 capitalize text-sm flex items-center gap-2"
                             >
+                              <Image
+                                src={images[race as keyof typeof images]}
+                                alt={race}
+                                width={race === "ld" ? 16 : 20}
+                                height={race === "ld" ? 16 : 20}
+                                className="rounded"
+                              />
                               {race === "ld" ? "L/D" : race}
                             </Label>
                             <Input
@@ -305,6 +349,61 @@ export default function AddMemberPage() {
                           </div>
                         );
                       })}
+                    </div>
+                  </div>
+
+                  {/* Books */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Books (0-100%)
+                    </h3>
+                    <div className="grid grid-cols-3 gap-3">
+                      {[
+                        {
+                          name: "Book of Heroes",
+                          value: bookProgress,
+                          setter: setBookProgress,
+                          image: "/assetsoul/book/book.webp",
+                        },
+                        {
+                          name: "Book of Light",
+                          value: book2Progress,
+                          setter: setBook2Progress,
+                          image: "/assetsoul/book/book2.webp",
+                        },
+                        {
+                          name: "Book of Darkness",
+                          value: book3Progress,
+                          setter: setBook3Progress,
+                          image: "/assetsoul/book/book3.webp",
+                        },
+                      ].map((book) => (
+                        <div key={book.name} className="space-y-2">
+                          <Label
+                            htmlFor={book.name.toLowerCase().replace(/ /g, "")}
+                            className="text-slate-300 flex items-center gap-2 text-sm"
+                          >
+                            <Image
+                              src={book.image}
+                              alt={book.name}
+                              width={16}
+                              height={16}
+                              className="rounded"
+                            />
+                            <span className="text-xs">{book.name}</span>
+                          </Label>
+                          <Input
+                            id={book.name.toLowerCase().replace(/ /g, "")}
+                            type="number"
+                            value={book.value}
+                            onChange={(e) => book.setter(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                          />
+                        </div>
+                      ))}
                     </div>
                   </div>
 
@@ -332,12 +431,27 @@ export default function AddMemberPage() {
                             blue: mimicBlue,
                             purple: mimicPurple,
                           };
+                          const images = {
+                            white: "/assetsoul/white.webp",
+                            red: "/assetsoul/red.webp",
+                            green: "/assetsoul/green.webp",
+                            black: "/assetsoul/black.webp",
+                            blue: "/assetsoul/blue.webp",
+                            purple: "/assetsoul/purple.webp",
+                          };
                           return (
                             <div key={color} className="space-y-2">
                               <Label
                                 htmlFor={`mimic${color}`}
-                                className="text-slate-300 capitalize text-sm"
+                                className="text-slate-300 capitalize text-sm flex items-center gap-2"
                               >
+                                <Image
+                                  src={images[color as keyof typeof images]}
+                                  alt={color}
+                                  width={20}
+                                  height={20}
+                                  className="rounded"
+                                />
                                 {color}
                               </Label>
                               <Input
@@ -356,6 +470,277 @@ export default function AddMemberPage() {
                           );
                         }
                       )}
+                    </div>
+                  </div>
+
+                  {/* Stats */}
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Relics (1-60)
+                    </h3>
+
+                    {/* Strength */}
+                    <div className="space-y-3">
+                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
+                        <Image
+                          src="/assetsoul/type/strenght.webp"
+                          alt="Strength"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        Strength
+                      </h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/str1.webp"
+                            alt="STR 1"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={strength1}
+                            onChange={(e) => setStrength1(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/str2.webp"
+                            alt="STR 2"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={strength2}
+                            onChange={(e) => setStrength2(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/str3.webp"
+                            alt="STR 3"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={strength3}
+                            onChange={(e) => setStrength3(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/str4.webp"
+                            alt="STR 4"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={strength4}
+                            onChange={(e) => setStrength4(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Agility */}
+                    <div className="space-y-3">
+                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
+                        <Image
+                          src="/assetsoul/type/agility.webp"
+                          alt="Agility"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        Agility
+                      </h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/agi1.webp"
+                            alt="AGI 1"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={agility1}
+                            onChange={(e) => setAgility1(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/agi2.webp"
+                            alt="AGI 2"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={agility2}
+                            onChange={(e) => setAgility2(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/agi3.webp"
+                            alt="AGI 3"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={agility3}
+                            onChange={(e) => setAgility3(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/agi4.webp"
+                            alt="AGI 4"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={agility4}
+                            onChange={(e) => setAgility4(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Intelligence */}
+                    <div className="space-y-3">
+                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
+                        <Image
+                          src="/assetsoul/type/intelligence.webp"
+                          alt="Intelligence"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        Intelligence
+                      </h4>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/int1.webp"
+                            alt="INT 1"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={intelligence1}
+                            onChange={(e) => setIntelligence1(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/int2.webp"
+                            alt="INT 2"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={intelligence2}
+                            onChange={(e) => setIntelligence2(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/int3.webp"
+                            alt="INT 3"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={intelligence3}
+                            onChange={(e) => setIntelligence3(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src="/assetsoul/relics/int4.webp"
+                            alt="INT 4"
+                            width={24}
+                            height={24}
+                            className="rounded"
+                          />
+                          <Input
+                            type="number"
+                            min="0"
+                            max="60"
+                            placeholder="1-60"
+                            value={intelligence4}
+                            onChange={(e) => setIntelligence4(e.target.value)}
+                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
 

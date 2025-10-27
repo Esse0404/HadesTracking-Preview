@@ -22,6 +22,21 @@ export async function POST(request: Request) {
       mimic_black,
       mimic_blue,
       mimic_purple,
+      book_progress,
+      book2_progress,
+      book3_progress,
+      strength_1,
+      strength_2,
+      strength_3,
+      strength_4,
+      agility_1,
+      agility_2,
+      agility_3,
+      agility_4,
+      intelligence_1,
+      intelligence_2,
+      intelligence_3,
+      intelligence_4,
       artifacts,
     } = data;
 
@@ -45,6 +60,21 @@ export async function POST(request: Request) {
       mimic_black,
       mimic_blue,
       mimic_purple,
+      book_progress: parseFloat(book_progress) || 0,
+      book2_progress: parseFloat(book2_progress) || 0,
+      book3_progress: parseFloat(book3_progress) || 0,
+      strength_1: parseInt(strength_1) || 0,
+      strength_2: parseInt(strength_2) || 0,
+      strength_3: parseInt(strength_3) || 0,
+      strength_4: parseInt(strength_4) || 0,
+      agility_1: parseInt(agility_1) || 0,
+      agility_2: parseInt(agility_2) || 0,
+      agility_3: parseInt(agility_3) || 0,
+      agility_4: parseInt(agility_4) || 0,
+      intelligence_1: parseInt(intelligence_1) || 0,
+      intelligence_2: parseInt(intelligence_2) || 0,
+      intelligence_3: parseInt(intelligence_3) || 0,
+      intelligence_4: parseInt(intelligence_4) || 0,
       artifacts: artifacts || {},
     });
 
@@ -80,6 +110,21 @@ export async function PUT(request: Request) {
       mimic_black,
       mimic_blue,
       mimic_purple,
+      book_progress,
+      book2_progress,
+      book3_progress,
+      strength_1,
+      strength_2,
+      strength_3,
+      strength_4,
+      agility_1,
+      agility_2,
+      agility_3,
+      agility_4,
+      intelligence_1,
+      intelligence_2,
+      intelligence_3,
+      intelligence_4,
       artifacts,
     } = data;
 
@@ -145,26 +190,53 @@ export async function PUT(request: Request) {
     const supabase = await createClient();
 
     // Update progress
+    const updateData: any = {
+      journey_chapter,
+      journey_stage,
+      tos_level,
+      ton_level,
+      tomb_elf,
+      tomb_human,
+      tomb_horde,
+      tomb_ld,
+      tomb_undead,
+      mimic_white,
+      mimic_red,
+      mimic_green,
+      mimic_black,
+      mimic_blue,
+      mimic_purple,
+      artifacts: artifacts || {},
+    };
+
+    if (book_progress !== undefined)
+      updateData.book_progress = parseFloat(book_progress);
+    if (book2_progress !== undefined)
+      updateData.book2_progress = parseFloat(book2_progress);
+    if (book3_progress !== undefined)
+      updateData.book3_progress = parseFloat(book3_progress);
+
+    // Stats fields
+    if (strength_1 !== undefined) updateData.strength_1 = parseInt(strength_1);
+    if (strength_2 !== undefined) updateData.strength_2 = parseInt(strength_2);
+    if (strength_3 !== undefined) updateData.strength_3 = parseInt(strength_3);
+    if (strength_4 !== undefined) updateData.strength_4 = parseInt(strength_4);
+    if (agility_1 !== undefined) updateData.agility_1 = parseInt(agility_1);
+    if (agility_2 !== undefined) updateData.agility_2 = parseInt(agility_2);
+    if (agility_3 !== undefined) updateData.agility_3 = parseInt(agility_3);
+    if (agility_4 !== undefined) updateData.agility_4 = parseInt(agility_4);
+    if (intelligence_1 !== undefined)
+      updateData.intelligence_1 = parseInt(intelligence_1);
+    if (intelligence_2 !== undefined)
+      updateData.intelligence_2 = parseInt(intelligence_2);
+    if (intelligence_3 !== undefined)
+      updateData.intelligence_3 = parseInt(intelligence_3);
+    if (intelligence_4 !== undefined)
+      updateData.intelligence_4 = parseInt(intelligence_4);
+
     const { error } = await supabase
       .from("progress")
-      .update({
-        journey_chapter,
-        journey_stage,
-        tos_level,
-        ton_level,
-        tomb_elf,
-        tomb_human,
-        tomb_horde,
-        tomb_ld,
-        tomb_undead,
-        mimic_white,
-        mimic_red,
-        mimic_green,
-        mimic_black,
-        mimic_blue,
-        mimic_purple,
-        artifacts: artifacts || {},
-      })
+      .update(updateData)
       .eq("member_id", member_id);
 
     if (error) {
