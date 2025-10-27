@@ -33,35 +33,38 @@ interface MemberWithProgress extends Member {
 export default async function DashboardPage() {
   const supabase = await createClient();
 
-  // First fetch members
-  const { data: members, error: membersError } = await supabase
-    .from("guild_members")
-    .select("*")
-    .order("name");
+  // Fetch members and all progress in parallel
+  const [membersResult, progressResult] = await Promise.all([
+    supabase.from("guild_members").select("*").order("name"),
+    supabase.from("progress").select("*"),
+  ]);
+
+  const { data: members, error: membersError } = membersResult;
+  const { data: allProgress, error: progressError } = progressResult;
 
   console.log("[Dashboard] Members:", members);
+  console.log("[Dashboard] All progress:", allProgress);
 
   if (membersError) {
     console.error("[Dashboard] Error fetching members:", membersError);
   }
 
-  // Then fetch progress for each member
-  const membersWithProgress: MemberWithProgress[] = [];
-
-  for (const member of members || []) {
-    const { data: progress, error: progressError } = await supabase
-      .from("progress")
-      .select("*")
-      .eq("member_id", member.id)
-      .single();
-
-    console.log(`[Dashboard] Progress for ${member.name}:`, progress);
-
-    membersWithProgress.push({
-      ...member,
-      progress: progress ? [progress] : null,
-    });
+  if (progressError) {
+    console.error("[Dashboard] Error fetching progress:", progressError);
   }
+
+  // Join progress to members in memory (no N+1 queries!)
+  const membersWithProgress: MemberWithProgress[] = (members || []).map(
+    (member) => {
+      const progress = (allProgress || []).filter(
+        (p) => p.member_id === member.id
+      );
+      return {
+        ...member,
+        progress: progress.length > 0 ? progress : null,
+      };
+    }
+  );
 
   console.log(
     "[Dashboard] Total members with progress:",
