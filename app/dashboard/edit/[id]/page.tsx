@@ -30,21 +30,23 @@ export default async function EditMemberPage({ params }: PageProps) {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-red-900 to-slate-900">
+    <div className="min-h-screen">
       <DashboardHeader />
 
-      <main className="ml-64 container mx-auto px-4 py-8">
-        <Link href="/dashboard">
-          <Button
-            variant="ghost"
-            className="mb-6 text-slate-400 hover:bg-red-500/10 hover:text-slate-200 cursor-pointer"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Dashboard
-          </Button>
-        </Link>
+      <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
+        <div className="max-w-[1400px] mx-auto">
+          <Link href="/dashboard">
+            <Button
+              variant="ghost"
+              className="mb-6 text-slate-400 hover:bg-red-500/10 hover:text-slate-200 cursor-pointer"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Dashboard
+            </Button>
+          </Link>
 
-        <EditMemberForm member={member} />
+          <EditMemberForm member={member} />
+        </div>
       </main>
     </div>
   );

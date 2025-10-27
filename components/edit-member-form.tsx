@@ -77,6 +77,7 @@ interface Progress {
 interface Member {
   id: string;
   name: string;
+  power?: number;
   progress?: Progress | Progress[] | null;
 }
 
@@ -117,6 +118,8 @@ export function EditMemberForm({ member }: { member: Member }) {
 
   console.log("Initial progress:", initialProgress);
 
+  const [memberName, setMemberName] = useState(member.name);
+  const [power, setPower] = useState(member.power || 0);
   const [progress, setProgress] = useState(initialProgress);
   const [artifacts, setArtifacts] = useState<Record<string, number>>(
     initialProgress.artifacts || {}
@@ -252,6 +255,25 @@ export function EditMemberForm({ member }: { member: Member }) {
     };
 
     try {
+      // Update member info (name and power)
+      const memberResponse = await fetch("/api/members", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: member.id,
+          name: memberName,
+          power: parseInt(power.toString()),
+        }),
+      });
+
+      if (!memberResponse.ok) {
+        const memberData = await memberResponse.json();
+        setError(memberData.error || "Error updating member info");
+        setIsSaving(false);
+        return;
+      }
+
+      // Update progress
       const response = await fetch("/api/progress", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -284,10 +306,10 @@ export function EditMemberForm({ member }: { member: Member }) {
         <div className="flex items-center justify-between">
           <div>
             <CardTitle className="text-2xl text-slate-100">
-              {member.name}
+              Edit Member
             </CardTitle>
             <CardDescription className="text-slate-400">
-              Update member progress
+              Update member info and progress
             </CardDescription>
           </div>
           <AlertDialog>
@@ -325,29 +347,57 @@ export function EditMemberForm({ member }: { member: Member }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSave}>
+          <div className="mb-6 space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="member-name" className="text-slate-200">
+                Member Name
+              </Label>
+              <Input
+                id="member-name"
+                type="text"
+                value={memberName}
+                onChange={(e) => setMemberName(e.target.value)}
+                className="border-slate-600 bg-slate-800/50 text-slate-100"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="member-power" className="text-slate-200">
+                GVG Power
+              </Label>
+              <Input
+                id="member-power"
+                type="number"
+                min="0"
+                value={power}
+                onChange={(e) => setPower(parseInt(e.target.value) || 0)}
+                className="border-slate-600 bg-slate-800/50 text-slate-100"
+              />
+            </div>
+          </div>
+
           <Tabs defaultValue="main" className="w-full">
             <TabsList className="grid w-full grid-cols-4 bg-slate-800/50">
               <TabsTrigger
                 value="main"
-                className="data-[state=active]:bg-red-700 cursor-pointer"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
               >
                 Main
               </TabsTrigger>
               <TabsTrigger
                 value="tomb"
-                className="data-[state=active]:bg-red-700 cursor-pointer"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
               >
                 Tomb
               </TabsTrigger>
               <TabsTrigger
                 value="mimic"
-                className="data-[state=active]:bg-red-700 cursor-pointer"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
               >
                 Mimic
               </TabsTrigger>
               <TabsTrigger
                 value="artifacts"
-                className="data-[state=active]:bg-red-700 cursor-pointer"
+                className="data-[state=active]:bg-red-700 text-slate-300 data-[state=active]:text-white cursor-pointer"
               >
                 Artifacts
               </TabsTrigger>
@@ -627,11 +677,11 @@ export function EditMemberForm({ member }: { member: Member }) {
             </TabsContent>
 
             <TabsContent value="artifacts" className="space-y-4 pt-4">
-              <div className="grid grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {ARTIFACTS.map((artifact) => (
                   <div
                     key={artifact}
-                    className="flex flex-col items-center gap-2"
+                    className="flex flex-col items-center gap-3"
                   >
                     <Image
                       src={`/assetsoul/artifact/${artifact}.webp`}
@@ -640,12 +690,12 @@ export function EditMemberForm({ member }: { member: Member }) {
                       height={48}
                       className="rounded-lg"
                     />
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 w-full justify-center">
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="cursor-pointer h-8 w-8 p-0"
+                        className="cursor-pointer h-9 w-9 p-0 border-slate-600 hover:bg-slate-700"
                         onClick={() =>
                           updateArtifact(
                             artifact,
@@ -655,14 +705,14 @@ export function EditMemberForm({ member }: { member: Member }) {
                       >
                         -
                       </Button>
-                      <span className="text-sm font-bold text-slate-100 w-8 text-center">
+                      <span className="text-sm font-bold text-slate-100 w-10 text-center">
                         {getArtifactCount(artifact)}
                       </span>
                       <Button
                         type="button"
                         variant="outline"
                         size="sm"
-                        className="cursor-pointer h-8 w-8 p-0"
+                        className="cursor-pointer h-9 w-9 p-0 border-slate-600 hover:bg-slate-700"
                         onClick={() =>
                           updateArtifact(
                             artifact,

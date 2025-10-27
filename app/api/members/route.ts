@@ -7,7 +7,7 @@ export async function GET() {
 
     const { data: members, error } = await supabase
       .from("guild_members")
-      .select("id, name, created_at")
+      .select("id, name, power, created_at")
       .order("name");
 
     if (error) {
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   try {
     const {
       name,
+      power,
       journey_chapter,
       journey_stage,
       tos_level,
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
     // Insert new member
     const { data: member, error: memberError } = await supabase
       .from("guild_members")
-      .insert({ name: name.trim() })
+      .insert({ name: name.trim(), power: power || 0 })
       .select()
       .single();
 
@@ -95,6 +96,40 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, id: member.id, member });
   } catch (error) {
     console.error("[v0] Error creating member:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
+export async function PUT(request: Request) {
+  try {
+    const data = await request.json();
+    const { id, name, power } = data;
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Member ID is required" },
+        { status: 400 }
+      );
+    }
+
+    const supabase = await createClient();
+
+    const updateData: any = {};
+    if (name !== undefined) updateData.name = name.trim();
+    if (power !== undefined) updateData.power = power;
+
+    const { error } = await supabase
+      .from("guild_members")
+      .update(updateData)
+      .eq("id", id);
+
+    if (error) {
+      throw error;
+    }
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    console.error("[v0] Error updating member:", error);
     return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

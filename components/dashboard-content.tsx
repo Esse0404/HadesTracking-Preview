@@ -50,48 +50,52 @@ export function DashboardContent({ members }: DashboardContentProps) {
     : members;
 
   return (
-    <main className="ml-64 container mx-auto px-4 py-8">
-      <div className="mb-8 flex items-center justify-between">
-        <div className="flex-1">
-          <h1 className="text-4xl font-bold text-slate-100">Guild Dashboard</h1>
-          <p className="mt-2 text-slate-300">Guild member Progress Tracker</p>
-          <div className="mt-4 max-w-md">
-            <MemberSearch onSearch={setSearchQuery} />
+    <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
+      <div className="max-w-[1400px] mx-auto">
+        <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+          <div className="flex-1">
+            <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
+              Guild Dashboard
+            </h1>
+            <p className="mt-2 text-slate-300">Guild member Progress Tracker</p>
+            <div className="mt-4 max-w-md">
+              <MemberSearch onSearch={setSearchQuery} />
+            </div>
           </div>
+          <Link href="/dashboard/add-member">
+            <Button className="cursor-pointer bg-red-600 hover:bg-red-700 w-full md:w-auto">
+              <Plus className="mr-2 h-4 w-4" />
+              Add Member
+            </Button>
+          </Link>
         </div>
-        <Link href="/dashboard/add-member">
-          <Button className="cursor-pointer bg-red-600 hover:bg-red-700">
-            <Plus className="mr-2 h-4 w-4" />
-            Add Member
-          </Button>
-        </Link>
-      </div>
 
-      {filteredMembers.length === 0 ? (
-        <div className="rounded-lg border border-red-500/20 bg-slate-900/50 p-12 text-center backdrop-blur">
-          {searchQuery ? (
-            <>
-              <p className="text-lg text-slate-300">No members found</p>
-              <p className="mt-2 text-sm text-slate-400">
-                No members match &quot;{searchQuery}&quot;
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="text-lg text-slate-300">No guild members yet</p>
-              <p className="mt-2 text-sm text-slate-400">
-                Add the first member to start tracking progress
-              </p>
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {filteredMembers.map((member) => (
-            <MemberCard key={member.id} member={member} />
-          ))}
-        </div>
-      )}
+        {filteredMembers.length === 0 ? (
+          <div className="rounded-lg border border-red-500/20 bg-slate-900/50 p-12 text-center backdrop-blur">
+            {searchQuery ? (
+              <>
+                <p className="text-lg text-slate-300">No members found</p>
+                <p className="mt-2 text-sm text-slate-400">
+                  No members match &quot;{searchQuery}&quot;
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-lg text-slate-300">No guild members yet</p>
+                <p className="mt-2 text-sm text-slate-400">
+                  Add the first member to start tracking progress
+                </p>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredMembers.map((member) => (
+              <MemberCard key={member.id} member={member} />
+            ))}
+          </div>
+        )}
+      </div>
     </main>
   );
 }

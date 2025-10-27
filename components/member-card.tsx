@@ -27,6 +27,7 @@ interface Progress {
 interface Member {
   id: string;
   name: string;
+  power?: number;
   progress?: Progress[] | null;
 }
 
@@ -60,9 +61,16 @@ export function MemberCard({ member }: { member: Member }) {
     <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur transition-all hover:border-red-600/50">
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle className="text-xl text-slate-100">
-            {member.name}
-          </CardTitle>
+          <div className="flex-1">
+            <CardTitle className="text-xl text-slate-100">
+              {member.name}
+            </CardTitle>
+            {member.power !== undefined && (
+              <p className="text-sm text-slate-400 mt-1">
+                GVG Power: {member.power.toLocaleString()}
+              </p>
+            )}
+          </div>
           <Link href={`/dashboard/edit/${member.id}`}>
             <Button
               size="sm"

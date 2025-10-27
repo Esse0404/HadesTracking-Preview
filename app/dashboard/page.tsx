@@ -69,7 +69,7 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-red-900 to-slate-900">
+    <div className="min-h-screen">
       <DashboardHeader />
       <DashboardContent members={membersWithProgress} />
     </div>

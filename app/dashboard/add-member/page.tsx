@@ -47,6 +47,7 @@ const ARTIFACTS = [
 
 export default function AddMemberPage() {
   const [name, setName] = useState("");
+  const [power, setPower] = useState("0");
   const [journeyChapter, setJourneyChapter] = useState("1");
   const [journeyStage, setJourneyStage] = useState("1");
   const [tosLevel, setTosLevel] = useState("1");
@@ -78,6 +79,7 @@ export default function AddMemberPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          power: parseInt(power),
           journey_chapter: parseInt(journeyChapter),
           journey_stage: parseInt(journeyStage),
           tos_level: parseInt(tosLevel),
@@ -124,286 +126,307 @@ export default function AddMemberPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-red-900 to-slate-900">
+    <div className="min-h-screen">
       <DashboardHeader />
 
-      <main className="ml-64 container mx-auto px-4 py-8">
-        <Link href="/dashboard">
-          <Button
-            variant="ghost"
-            className="cursor-pointer mb-6 text-red-300 hover:bg-red-500/10 hover:text-red-100"
-          >
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Dashboard
-          </Button>
-        </Link>
+      <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
+        <div className="max-w-[1400px] mx-auto">
+          <Link href="/dashboard">
+            <Button
+              variant="ghost"
+              className="cursor-pointer mb-6 text-red-300 hover:bg-red-500/10 hover:text-red-100"
+            >
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Dashboard
+            </Button>
+          </Link>
 
-        <div className="mx-auto max-w-4xl">
-          <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur">
-            <CardHeader>
-              <CardTitle className="text-2xl text-slate-100">
-                Add New Member
-              </CardTitle>
-              <CardDescription className="text-slate-300">
-                Enter member details and initial progress
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                {/* Member Name */}
-                <div className="space-y-2">
-                  <Label htmlFor="name" className="text-slate-200">
-                    Member Name
-                  </Label>
-                  <Input
-                    id="name"
-                    type="text"
-                    placeholder="Ex: Saintoris"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
-                    required
-                  />
-                </div>
+          <div className="mx-auto max-w-4xl">
+            <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur">
+              <CardHeader>
+                <CardTitle className="text-2xl text-slate-100">
+                  Add New Member
+                </CardTitle>
+                <CardDescription className="text-slate-300">
+                  Enter member details and initial progress
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSubmit} className="space-y-6">
+                  {/* Member Name */}
+                  <div className="space-y-2">
+                    <Label htmlFor="name" className="text-slate-200">
+                      Member Name
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      placeholder="Ex: Saintoris"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
+                      required
+                    />
+                  </div>
 
-                {/* Journey */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-100">
-                    Journey
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="journeyChapter"
-                        className="text-slate-300"
-                      >
-                        Chapter
-                      </Label>
-                      <Input
-                        id="journeyChapter"
-                        type="number"
-                        value={journeyChapter}
-                        onChange={(e) => setJourneyChapter(e.target.value)}
-                        className="border-slate-700 bg-slate-800/50 text-slate-100"
-                        min="1"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="journeyStage" className="text-slate-300">
-                        Stage
-                      </Label>
-                      <Input
-                        id="journeyStage"
-                        type="number"
-                        value={journeyStage}
-                        onChange={(e) => setJourneyStage(e.target.value)}
-                        className="border-slate-700 bg-slate-800/50 text-slate-100"
-                        min="1"
-                      />
+                  {/* GVG Power */}
+                  <div className="space-y-2">
+                    <Label htmlFor="power" className="text-slate-200">
+                      GVG Power
+                    </Label>
+                    <Input
+                      id="power"
+                      type="number"
+                      placeholder="0"
+                      value={power}
+                      onChange={(e) => setPower(e.target.value)}
+                      className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
+                      min="0"
+                    />
+                  </div>
+
+                  {/* Journey */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Journey
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor="journeyChapter"
+                          className="text-slate-300"
+                        >
+                          Chapter
+                        </Label>
+                        <Input
+                          id="journeyChapter"
+                          type="number"
+                          value={journeyChapter}
+                          onChange={(e) => setJourneyChapter(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100"
+                          min="1"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor="journeyStage"
+                          className="text-slate-300"
+                        >
+                          Stage
+                        </Label>
+                        <Input
+                          id="journeyStage"
+                          type="number"
+                          value={journeyStage}
+                          onChange={(e) => setJourneyStage(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100"
+                          min="1"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Towers */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-100">
-                    Towers
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="tosLevel" className="text-slate-300">
-                        Tower of Souls
-                      </Label>
-                      <Input
-                        id="tosLevel"
-                        type="number"
-                        value={tosLevel}
-                        onChange={(e) => setTosLevel(e.target.value)}
-                        className="border-slate-700 bg-slate-800/50 text-slate-100"
-                        min="1"
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="tonLevel" className="text-slate-300">
-                        Tower of Night
-                      </Label>
-                      <Input
-                        id="tonLevel"
-                        type="number"
-                        value={tonLevel}
-                        onChange={(e) => setTonLevel(e.target.value)}
-                        className="border-slate-700 bg-slate-800/50 text-slate-100"
-                        min="1"
-                      />
+                  {/* Towers */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Towers
+                    </h3>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="tosLevel" className="text-slate-300">
+                          Tower of Souls
+                        </Label>
+                        <Input
+                          id="tosLevel"
+                          type="number"
+                          value={tosLevel}
+                          onChange={(e) => setTosLevel(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100"
+                          min="1"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="tonLevel" className="text-slate-300">
+                          Tower of Night
+                        </Label>
+                        <Input
+                          id="tonLevel"
+                          type="number"
+                          value={tonLevel}
+                          onChange={(e) => setTonLevel(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100"
+                          min="1"
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Tombs */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-100">
-                    Tombs
-                  </h3>
-                  <div className="grid grid-cols-5 gap-3">
-                    {["elf", "human", "horde", "ld", "undead"].map((race) => {
-                      const setters = {
-                        elf: setTombElf,
-                        human: setTombHuman,
-                        horde: setTombHorde,
-                        ld: setTombLd,
-                        undead: setTombUndead,
-                      };
-                      const values = {
-                        elf: tombElf,
-                        human: tombHuman,
-                        horde: tombHorde,
-                        ld: tombLd,
-                        undead: tombUndead,
-                      };
-                      return (
-                        <div key={race} className="space-y-2">
-                          <Label
-                            htmlFor={`tomb${race}`}
-                            className="text-slate-300 capitalize text-sm"
-                          >
-                            {race === "ld" ? "L/D" : race}
-                          </Label>
-                          <Input
-                            id={`tomb${race}`}
-                            type="number"
-                            value={values[race as keyof typeof values]}
-                            onChange={(e) =>
-                              setters[race as keyof typeof setters](
-                                e.target.value
-                              )
-                            }
-                            className="border-slate-700 bg-slate-800/50 text-slate-100"
-                            min="1"
-                          />
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* Mimics */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-100">
-                    Mimics
-                  </h3>
-                  <div className="grid grid-cols-3 gap-3">
-                    {["white", "red", "green", "black", "blue", "purple"].map(
-                      (color) => {
+                  {/* Tombs */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Tombs
+                    </h3>
+                    <div className="grid grid-cols-5 gap-3">
+                      {["elf", "human", "horde", "ld", "undead"].map((race) => {
                         const setters = {
-                          white: setMimicWhite,
-                          red: setMimicRed,
-                          green: setMimicGreen,
-                          black: setMimicBlack,
-                          blue: setMimicBlue,
-                          purple: setMimicPurple,
+                          elf: setTombElf,
+                          human: setTombHuman,
+                          horde: setTombHorde,
+                          ld: setTombLd,
+                          undead: setTombUndead,
                         };
                         const values = {
-                          white: mimicWhite,
-                          red: mimicRed,
-                          green: mimicGreen,
-                          black: mimicBlack,
-                          blue: mimicBlue,
-                          purple: mimicPurple,
+                          elf: tombElf,
+                          human: tombHuman,
+                          horde: tombHorde,
+                          ld: tombLd,
+                          undead: tombUndead,
                         };
                         return (
-                          <div key={color} className="space-y-2">
+                          <div key={race} className="space-y-2">
                             <Label
-                              htmlFor={`mimic${color}`}
+                              htmlFor={`tomb${race}`}
                               className="text-slate-300 capitalize text-sm"
                             >
-                              {color}
+                              {race === "ld" ? "L/D" : race}
                             </Label>
                             <Input
-                              id={`mimic${color}`}
+                              id={`tomb${race}`}
                               type="number"
-                              value={values[color as keyof typeof values]}
+                              value={values[race as keyof typeof values]}
                               onChange={(e) =>
-                                setters[color as keyof typeof setters](
+                                setters[race as keyof typeof setters](
                                   e.target.value
                                 )
                               }
                               className="border-slate-700 bg-slate-800/50 text-slate-100"
-                              min="0"
+                              min="1"
                             />
                           </div>
                         );
-                      }
-                    )}
+                      })}
+                    </div>
                   </div>
-                </div>
 
-                {/* Artifacts */}
-                <div className="space-y-2">
-                  <h3 className="text-lg font-semibold text-slate-100">
-                    Artifacts
-                  </h3>
-                  <div className="grid grid-cols-4 gap-3">
-                    {ARTIFACTS.map((artifact) => (
-                      <div
-                        key={artifact}
-                        className="flex flex-col items-center gap-2"
-                      >
-                        <Image
-                          src={`/assetsoul/artifact/${artifact}.webp`}
-                          alt={artifact}
-                          width={48}
-                          height={48}
-                          className="rounded-lg"
-                        />
-                        <div className="flex items-center gap-2">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="cursor-pointer h-8 w-8 p-0"
-                            onClick={() =>
-                              updateArtifact(
-                                artifact,
-                                getArtifactCount(artifact) - 1
-                              )
-                            }
-                          >
-                            -
-                          </Button>
-                          <span className="text-sm font-bold text-slate-100 w-8 text-center">
-                            {getArtifactCount(artifact)}
-                          </span>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            className="cursor-pointer h-8 w-8 p-0"
-                            onClick={() =>
-                              updateArtifact(
-                                artifact,
-                                getArtifactCount(artifact) + 1
-                              )
-                            }
-                          >
-                            +
-                          </Button>
+                  {/* Mimics */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Mimics
+                    </h3>
+                    <div className="grid grid-cols-3 gap-3">
+                      {["white", "red", "green", "black", "blue", "purple"].map(
+                        (color) => {
+                          const setters = {
+                            white: setMimicWhite,
+                            red: setMimicRed,
+                            green: setMimicGreen,
+                            black: setMimicBlack,
+                            blue: setMimicBlue,
+                            purple: setMimicPurple,
+                          };
+                          const values = {
+                            white: mimicWhite,
+                            red: mimicRed,
+                            green: mimicGreen,
+                            black: mimicBlack,
+                            blue: mimicBlue,
+                            purple: mimicPurple,
+                          };
+                          return (
+                            <div key={color} className="space-y-2">
+                              <Label
+                                htmlFor={`mimic${color}`}
+                                className="text-slate-300 capitalize text-sm"
+                              >
+                                {color}
+                              </Label>
+                              <Input
+                                id={`mimic${color}`}
+                                type="number"
+                                value={values[color as keyof typeof values]}
+                                onChange={(e) =>
+                                  setters[color as keyof typeof setters](
+                                    e.target.value
+                                  )
+                                }
+                                className="border-slate-700 bg-slate-800/50 text-slate-100"
+                                min="0"
+                              />
+                            </div>
+                          );
+                        }
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Artifacts */}
+                  <div className="space-y-2">
+                    <h3 className="text-lg font-semibold text-slate-100">
+                      Artifacts
+                    </h3>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                      {ARTIFACTS.map((artifact) => (
+                        <div
+                          key={artifact}
+                          className="flex flex-col items-center gap-3"
+                        >
+                          <Image
+                            src={`/assetsoul/artifact/${artifact}.webp`}
+                            alt={artifact}
+                            width={48}
+                            height={48}
+                            className="rounded-lg"
+                          />
+                          <div className="flex items-center gap-2 w-full justify-center">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="cursor-pointer h-9 w-9 p-0 border-slate-600 hover:bg-slate-700"
+                              onClick={() =>
+                                updateArtifact(
+                                  artifact,
+                                  getArtifactCount(artifact) - 1
+                                )
+                              }
+                            >
+                              -
+                            </Button>
+                            <span className="text-sm font-bold text-slate-100 w-10 text-center">
+                              {getArtifactCount(artifact)}
+                            </span>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              className="cursor-pointer h-9 w-9 p-0 border-slate-600 hover:bg-slate-700"
+                              onClick={() =>
+                                updateArtifact(
+                                  artifact,
+                                  getArtifactCount(artifact) + 1
+                                )
+                              }
+                            >
+                              +
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                    ))}
+                      ))}
+                    </div>
                   </div>
-                </div>
 
-                {error && <p className="text-sm text-red-400">{error}</p>}
-                <Button
-                  type="submit"
-                  className="w-full cursor-pointer bg-red-600 hover:bg-red-700"
-                  disabled={isLoading}
-                >
-                  {isLoading ? "Adding..." : "Add Member"}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+                  {error && <p className="text-sm text-red-400">{error}</p>}
+                  <Button
+                    type="submit"
+                    className="w-full cursor-pointer bg-red-600 hover:bg-red-700"
+                    disabled={isLoading}
+                  >
+                    {isLoading ? "Adding..." : "Add Member"}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </main>
     </div>
