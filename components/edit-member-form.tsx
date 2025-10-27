@@ -1,14 +1,20 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Trash2, Save } from "lucide-react"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Trash2, Save } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -19,36 +25,78 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+} from "@/components/ui/alert-dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import Image from "next/image";
+
+const ARTIFACTS = [
+  "branch_of_beginnings",
+  "codex_of_flame_rites_vol1_fervor",
+  "codex_of_flame_rites_vol3_serenity",
+  "death",
+  "demonic_beast_fang",
+  "eternal_bond",
+  "eternal_pain",
+  "evidence_of_miracle",
+  "giant's_boomerang",
+  "gloves_of_resonance",
+  "golden_ornament_cloak",
+  "harmony",
+  "helmet_of_silence",
+  "mace_of_judgment",
+  "mask_of_madness",
+  "orb_of_priests",
+  "reaping_scythe",
+  "serpent's_emblem",
+  "shield_of_earth",
+  "staff_of_the_bloodlord",
+  "steel_bishop",
+  "tome_of_the_sun",
+  "turbulent_lamp_of_wrath",
+];
 
 interface Progress {
-  journey_chapter: number
-  journey_stage: number
-  tos_level: number
-  ton_level: number
-  tomb_elf: number
-  tomb_human: number
-  tomb_horde: number
-  tomb_ld: number
-  tomb_undead: number
-  mimic_score: number
+  journey_chapter: number | string;
+  journey_stage: number | string;
+  tos_level: number | string;
+  ton_level: number | string;
+  tomb_elf: number | string;
+  tomb_human: number | string;
+  tomb_horde: number | string;
+  tomb_ld: number | string;
+  tomb_undead: number | string;
+  mimic_white: number | string;
+  mimic_red: number | string;
+  mimic_green: number | string;
+  mimic_black: number | string;
+  mimic_blue: number | string;
+  mimic_purple: number | string;
+  artifacts?: Record<string, number>;
 }
 
 interface Member {
-  id: string
-  name: string
-  progress: Progress[]
+  id: string;
+  name: string;
+  progress?: Progress | Progress[] | null;
 }
 
 export function EditMemberForm({ member }: { member: Member }) {
-  const [isDeleting, setIsDeleting] = useState(false)
-  const [isSaving, setIsSaving] = useState(false)
-  const [error, setError] = useState("")
-  const [success, setSuccess] = useState(false)
-  const router = useRouter()
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState(false);
+  const router = useRouter();
 
-  const initialProgress = member.progress[0] || {
+  // Get progress data, handling both array and single object cases
+  const getProgressData = () => {
+    if (!member.progress) return null;
+    if (Array.isArray(member.progress)) {
+      return member.progress[0] || null;
+    }
+    return member.progress as Progress;
+  };
+
+  const initialProgress = getProgressData() || {
     journey_chapter: 1,
     journey_stage: 1,
     tos_level: 1,
@@ -58,37 +106,150 @@ export function EditMemberForm({ member }: { member: Member }) {
     tomb_horde: 1,
     tomb_ld: 1,
     tomb_undead: 1,
-    mimic_score: 0,
-  }
+    mimic_white: 0,
+    mimic_red: 0,
+    mimic_green: 0,
+    mimic_black: 0,
+    mimic_blue: 0,
+    mimic_purple: 0,
+    artifacts: {},
+  };
 
-  const [progress, setProgress] = useState(initialProgress)
+  console.log("Initial progress:", initialProgress);
+
+  const [progress, setProgress] = useState(initialProgress);
+  const [artifacts, setArtifacts] = useState<Record<string, number>>(
+    initialProgress.artifacts || {}
+  );
+
+  const updateArtifact = (artifactName: string, value: number) => {
+    setArtifacts((prev) => ({
+      ...prev,
+      [artifactName]: Math.max(0, Math.min(99, value)),
+    }));
+  };
+
+  const getArtifactCount = (artifactName: string) => {
+    return artifacts[artifactName] || 0;
+  };
+
+  // Helper function to handle number input changes
+  const handleNumberChange = (field: keyof typeof progress, value: string) => {
+    setProgress({
+      ...progress,
+      [field]: value === "" ? "" : Number.parseInt(value) || value,
+    });
+  };
+
+  // Helper function to handle blur and set minimum if empty
+  const handleNumberBlur = (
+    field: keyof typeof progress,
+    defaultValue: number
+  ) => {
+    const val = progress[field];
+    if (
+      val === "" ||
+      val === undefined ||
+      val === null ||
+      Number.isNaN(Number(val))
+    ) {
+      setProgress({
+        ...progress,
+        [field]: defaultValue,
+      });
+    }
+  };
 
   const handleDelete = async () => {
-    setIsDeleting(true)
+    setIsDeleting(true);
 
     try {
       const response = await fetch(`/api/members?id=${member.id}`, {
         method: "DELETE",
-      })
+      });
 
       if (response.ok) {
-        router.push("/dashboard")
-        router.refresh()
+        router.push("/dashboard");
+        router.refresh();
       } else {
-        alert("Errore durante l'eliminazione del membro")
+        alert("Error deleting member");
       }
     } catch (err) {
-      alert("Errore di connessione")
+      alert("Connection error");
     } finally {
-      setIsDeleting(false)
+      setIsDeleting(false);
     }
-  }
+  };
 
   const handleSave = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSaving(true)
-    setError("")
-    setSuccess(false)
+    e.preventDefault();
+    setIsSaving(true);
+    setError("");
+    setSuccess(false);
+
+    // Convert all string/number values to proper numbers with validation
+    const cleanedProgress = {
+      journey_chapter:
+        typeof progress.journey_chapter === "string"
+          ? parseInt(progress.journey_chapter) || 1
+          : progress.journey_chapter,
+      journey_stage:
+        typeof progress.journey_stage === "string"
+          ? parseInt(progress.journey_stage) || 1
+          : progress.journey_stage,
+      tos_level:
+        typeof progress.tos_level === "string"
+          ? parseInt(progress.tos_level) || 1
+          : progress.tos_level,
+      ton_level:
+        typeof progress.ton_level === "string"
+          ? parseInt(progress.ton_level) || 1
+          : progress.ton_level,
+      tomb_elf:
+        typeof progress.tomb_elf === "string"
+          ? parseInt(progress.tomb_elf) || 1
+          : progress.tomb_elf,
+      tomb_human:
+        typeof progress.tomb_human === "string"
+          ? parseInt(progress.tomb_human) || 1
+          : progress.tomb_human,
+      tomb_horde:
+        typeof progress.tomb_horde === "string"
+          ? parseInt(progress.tomb_horde) || 1
+          : progress.tomb_horde,
+      tomb_ld:
+        typeof progress.tomb_ld === "string"
+          ? parseInt(progress.tomb_ld) || 1
+          : progress.tomb_ld,
+      tomb_undead:
+        typeof progress.tomb_undead === "string"
+          ? parseInt(progress.tomb_undead) || 1
+          : progress.tomb_undead,
+      mimic_white:
+        typeof progress.mimic_white === "string"
+          ? parseInt(progress.mimic_white) || 0
+          : progress.mimic_white,
+      mimic_red:
+        typeof progress.mimic_red === "string"
+          ? parseInt(progress.mimic_red) || 0
+          : progress.mimic_red,
+      mimic_green:
+        typeof progress.mimic_green === "string"
+          ? parseInt(progress.mimic_green) || 0
+          : progress.mimic_green,
+      mimic_black:
+        typeof progress.mimic_black === "string"
+          ? parseInt(progress.mimic_black) || 0
+          : progress.mimic_black,
+      mimic_blue:
+        typeof progress.mimic_blue === "string"
+          ? parseInt(progress.mimic_blue) || 0
+          : progress.mimic_blue,
+      mimic_purple:
+        typeof progress.mimic_purple === "string"
+          ? parseInt(progress.mimic_purple) || 0
+          : progress.mimic_purple,
+    };
 
     try {
       const response = await fetch("/api/progress", {
@@ -96,55 +257,66 @@ export function EditMemberForm({ member }: { member: Member }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           member_id: member.id,
-          ...progress,
+          ...cleanedProgress,
+          artifacts,
         }),
-      })
+      });
 
-      const data = await response.json()
+      const data = await response.json();
 
       if (response.ok) {
-        setSuccess(true)
-        setTimeout(() => setSuccess(false), 3000)
-        router.refresh()
+        setSuccess(true);
+        setTimeout(() => setSuccess(false), 3000);
+        router.refresh();
       } else {
-        setError(data.error || "Errore durante l'aggiornamento")
+        setError(data.error || "Error updating progress");
       }
     } catch (err) {
-      setError("Errore di connessione")
+      setError("Connection error");
     } finally {
-      setIsSaving(false)
+      setIsSaving(false);
     }
-  }
+  };
 
   return (
-    <Card className="mx-auto max-w-3xl border-purple-500/20 bg-slate-900/50 backdrop-blur">
+    <Card className="mx-auto max-w-3xl border-slate-700/50 bg-slate-900/50 backdrop-blur">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div>
-            <CardTitle className="text-2xl text-purple-100">{member.name}</CardTitle>
-            <CardDescription className="text-purple-300">Aggiorna i progressi del membro</CardDescription>
+            <CardTitle className="text-2xl text-slate-100">
+              {member.name}
+            </CardTitle>
+            <CardDescription className="text-slate-400">
+              Update member progress
+            </CardDescription>
           </div>
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="destructive" size="sm" disabled={isDeleting}>
                 <Trash2 className="mr-2 h-4 w-4" />
-                Elimina
+                Delete
               </Button>
             </AlertDialogTrigger>
-            <AlertDialogContent className="border-purple-500/20 bg-slate-900">
+            <AlertDialogContent className="border-slate-700/50 bg-slate-900">
               <AlertDialogHeader>
-                <AlertDialogTitle className="text-purple-100">Sei sicuro?</AlertDialogTitle>
-                <AlertDialogDescription className="text-purple-300">
-                  Questa azione non può essere annullata. Tutti i progressi di {member.name} verranno eliminati
-                  permanentemente.
+                <AlertDialogTitle className="text-slate-100">
+                  Are you sure?
+                </AlertDialogTitle>
+                <AlertDialogDescription className="text-slate-400">
+                  This action cannot be undone. All progress for {member.name}{" "}
+                  will be permanently deleted.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel className="border-purple-500/30 bg-slate-800 text-purple-100 hover:bg-slate-700">
-                  Annulla
+                <AlertDialogCancel className="border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700">
+                  Cancel
                 </AlertDialogCancel>
-                <AlertDialogAction onClick={handleDelete} className="bg-red-600 hover:bg-red-700" disabled={isDeleting}>
-                  {isDeleting ? "Eliminazione..." : "Elimina"}
+                <AlertDialogAction
+                  onClick={handleDelete}
+                  className="bg-red-600 hover:bg-red-700"
+                  disabled={isDeleting}
+                >
+                  {isDeleting ? "Deleting..." : "Delete"}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -154,23 +326,38 @@ export function EditMemberForm({ member }: { member: Member }) {
       <CardContent>
         <form onSubmit={handleSave}>
           <Tabs defaultValue="main" className="w-full">
-            <TabsList className="grid w-full grid-cols-3 bg-slate-800/50">
-              <TabsTrigger value="main" className="data-[state=active]:bg-purple-600">
-                Principali
+            <TabsList className="grid w-full grid-cols-4 bg-slate-800/50">
+              <TabsTrigger
+                value="main"
+                className="data-[state=active]:bg-red-700 cursor-pointer"
+              >
+                Main
               </TabsTrigger>
-              <TabsTrigger value="tomb" className="data-[state=active]:bg-purple-600">
+              <TabsTrigger
+                value="tomb"
+                className="data-[state=active]:bg-red-700 cursor-pointer"
+              >
                 Tomb
               </TabsTrigger>
-              <TabsTrigger value="mimic" className="data-[state=active]:bg-purple-600">
+              <TabsTrigger
+                value="mimic"
+                className="data-[state=active]:bg-red-700 cursor-pointer"
+              >
                 Mimic
+              </TabsTrigger>
+              <TabsTrigger
+                value="artifacts"
+                className="data-[state=active]:bg-red-700 cursor-pointer"
+              >
+                Artifacts
               </TabsTrigger>
             </TabsList>
 
             <TabsContent value="main" className="space-y-4 pt-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="journey_chapter" className="text-purple-200">
-                    Journey - Capitolo (1-76)
+                  <Label htmlFor="journey_chapter" className="text-slate-300">
+                    Journey - Chapter (1-76)
                   </Label>
                   <Input
                     id="journey_chapter"
@@ -179,14 +366,14 @@ export function EditMemberForm({ member }: { member: Member }) {
                     max="76"
                     value={progress.journey_chapter}
                     onChange={(e) =>
-                      setProgress({ ...progress, journey_chapter: Number.parseInt(e.target.value) || 1 })
+                      handleNumberChange("journey_chapter", e.target.value)
                     }
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onBlur={() => handleNumberBlur("journey_chapter", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="journey_stage" className="text-purple-200">
+                  <Label htmlFor="journey_stage" className="text-slate-300">
                     Journey - Stage (1-60)
                   </Label>
                   <Input
@@ -195,16 +382,18 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="60"
                     value={progress.journey_stage}
-                    onChange={(e) => setProgress({ ...progress, journey_stage: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("journey_stage", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("journey_stage", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="tos_level" className="text-purple-200">
+                  <Label htmlFor="tos_level" className="text-slate-300">
                     Tower of Souls (1-1800)
                   </Label>
                   <Input
@@ -213,13 +402,15 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1800"
                     value={progress.tos_level}
-                    onChange={(e) => setProgress({ ...progress, tos_level: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tos_level", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tos_level", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="ton_level" className="text-purple-200">
+                  <Label htmlFor="ton_level" className="text-slate-300">
                     Tower of Night (1-300)
                   </Label>
                   <Input
@@ -228,9 +419,11 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="300"
                     value={progress.ton_level}
-                    onChange={(e) => setProgress({ ...progress, ton_level: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("ton_level", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("ton_level", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
               </div>
@@ -239,7 +432,7 @@ export function EditMemberForm({ member }: { member: Member }) {
             <TabsContent value="tomb" className="space-y-4 pt-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_elf" className="text-purple-200">
+                  <Label htmlFor="tomb_elf" className="text-slate-300">
                     Tomb - Elf (1-1000)
                   </Label>
                   <Input
@@ -248,13 +441,15 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1000"
                     value={progress.tomb_elf}
-                    onChange={(e) => setProgress({ ...progress, tomb_elf: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tomb_elf", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tomb_elf", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_human" className="text-purple-200">
+                  <Label htmlFor="tomb_human" className="text-slate-300">
                     Tomb - Human (1-1000)
                   </Label>
                   <Input
@@ -263,13 +458,15 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1000"
                     value={progress.tomb_human}
-                    onChange={(e) => setProgress({ ...progress, tomb_human: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tomb_human", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tomb_human", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_horde" className="text-purple-200">
+                  <Label htmlFor="tomb_horde" className="text-slate-300">
                     Tomb - Horde (1-1000)
                   </Label>
                   <Input
@@ -278,13 +475,15 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1000"
                     value={progress.tomb_horde}
-                    onChange={(e) => setProgress({ ...progress, tomb_horde: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tomb_horde", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tomb_horde", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_ld" className="text-purple-200">
+                  <Label htmlFor="tomb_ld" className="text-slate-300">
                     Tomb - L/D (1-1000)
                   </Label>
                   <Input
@@ -293,13 +492,15 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1000"
                     value={progress.tomb_ld}
-                    onChange={(e) => setProgress({ ...progress, tomb_ld: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tomb_ld", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tomb_ld", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="tomb_undead" className="text-purple-200">
+                  <Label htmlFor="tomb_undead" className="text-slate-300">
                     Tomb - Undead (1-1000)
                   </Label>
                   <Input
@@ -308,43 +509,193 @@ export function EditMemberForm({ member }: { member: Member }) {
                     min="1"
                     max="1000"
                     value={progress.tomb_undead}
-                    onChange={(e) => setProgress({ ...progress, tomb_undead: Number.parseInt(e.target.value) || 1 })}
-                    className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                    required
+                    onChange={(e) =>
+                      handleNumberChange("tomb_undead", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("tomb_undead", 1)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
               </div>
             </TabsContent>
 
             <TabsContent value="mimic" className="space-y-4 pt-4">
-              <div className="space-y-2">
-                <Label htmlFor="mimic_score" className="text-purple-200">
-                  Mimic Score (0-1,000,000,000,000)
-                </Label>
-                <Input
-                  id="mimic_score"
-                  type="number"
-                  min="0"
-                  max="1000000000000"
-                  value={progress.mimic_score}
-                  onChange={(e) => setProgress({ ...progress, mimic_score: Number.parseInt(e.target.value) || 0 })}
-                  className="border-purple-500/30 bg-slate-800/50 text-purple-100"
-                  required
-                />
-                <p className="text-xs text-purple-400">Score attuale: {progress.mimic_score.toLocaleString("it-IT")}</p>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_white" className="text-slate-300">
+                    Mimic - White (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_white"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_white}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_white", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_white", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_red" className="text-slate-300">
+                    Mimic - Red (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_red"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_red}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_red", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_red", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_green" className="text-slate-300">
+                    Mimic - Green (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_green"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_green}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_green", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_green", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_black" className="text-slate-300">
+                    Mimic - Black (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_black"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_black}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_black", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_black", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_blue" className="text-slate-300">
+                    Mimic - Blue (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_blue"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_blue}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_blue", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_blue", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="mimic_purple" className="text-slate-300">
+                    Mimic - Purple (0-1,000,000,000,000)
+                  </Label>
+                  <Input
+                    id="mimic_purple"
+                    type="number"
+                    min="0"
+                    max="1000000000000"
+                    value={progress.mimic_purple}
+                    onChange={(e) =>
+                      handleNumberChange("mimic_purple", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("mimic_purple", 0)}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+              </div>
+            </TabsContent>
+
+            <TabsContent value="artifacts" className="space-y-4 pt-4">
+              <div className="grid grid-cols-4 gap-3">
+                {ARTIFACTS.map((artifact) => (
+                  <div
+                    key={artifact}
+                    className="flex flex-col items-center gap-2"
+                  >
+                    <Image
+                      src={`/assetsoul/artifact/${artifact}.webp`}
+                      alt={artifact}
+                      width={48}
+                      height={48}
+                      className="rounded-lg"
+                    />
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="cursor-pointer h-8 w-8 p-0"
+                        onClick={() =>
+                          updateArtifact(
+                            artifact,
+                            getArtifactCount(artifact) - 1
+                          )
+                        }
+                      >
+                        -
+                      </Button>
+                      <span className="text-sm font-bold text-slate-100 w-8 text-center">
+                        {getArtifactCount(artifact)}
+                      </span>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="cursor-pointer h-8 w-8 p-0"
+                        onClick={() =>
+                          updateArtifact(
+                            artifact,
+                            getArtifactCount(artifact) + 1
+                          )
+                        }
+                      >
+                        +
+                      </Button>
+                    </div>
+                  </div>
+                ))}
               </div>
             </TabsContent>
           </Tabs>
 
           {error && <p className="mt-4 text-sm text-red-400">{error}</p>}
-          {success && <p className="mt-4 text-sm text-green-400">Progressi aggiornati con successo!</p>}
+          {success && (
+            <p className="mt-4 text-sm text-green-400">
+              Progress updated successfully!
+            </p>
+          )}
 
-          <Button type="submit" className="mt-6 w-full bg-purple-600 hover:bg-purple-700" disabled={isSaving}>
+          <Button
+            type="submit"
+            className="mt-6 w-full bg-red-700 hover:bg-red-800"
+            disabled={isSaving}
+          >
             <Save className="mr-2 h-4 w-4" />
-            {isSaving ? "Salvataggio..." : "Salva Progressi"}
+            {isSaving ? "Saving..." : "Save Progress"}
           </Button>
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }

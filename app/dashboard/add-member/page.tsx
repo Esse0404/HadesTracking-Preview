@@ -1,93 +1,411 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { DashboardHeader } from "@/components/dashboard-header"
-import { ArrowLeft } from "lucide-react"
-import Link from "next/link"
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { DashboardHeader } from "@/components/dashboard-header";
+import { ArrowLeft } from "lucide-react";
+import Link from "next/link";
+import Image from "next/image";
+
+const ARTIFACTS = [
+  "branch_of_beginnings",
+  "codex_of_flame_rites_vol1_fervor",
+  "codex_of_flame_rites_vol3_serenity",
+  "death",
+  "demonic_beast_fang",
+  "eternal_bond",
+  "eternal_pain",
+  "evidence_of_miracle",
+  "giant's_boomerang",
+  "gloves_of_resonance",
+  "golden_ornament_cloak",
+  "harmony",
+  "helmet_of_silence",
+  "mace_of_judgment",
+  "mask_of_madness",
+  "orb_of_priests",
+  "reaping_scythe",
+  "serpent's_emblem",
+  "shield_of_earth",
+  "staff_of_the_bloodlord",
+  "steel_bishop",
+  "tome_of_the_sun",
+  "turbulent_lamp_of_wrath",
+];
 
 export default function AddMemberPage() {
-  const [name, setName] = useState("")
-  const [error, setError] = useState("")
-  const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
+  const [name, setName] = useState("");
+  const [journeyChapter, setJourneyChapter] = useState("1");
+  const [journeyStage, setJourneyStage] = useState("1");
+  const [tosLevel, setTosLevel] = useState("1");
+  const [tonLevel, setTonLevel] = useState("1");
+  const [tombElf, setTombElf] = useState("1");
+  const [tombHuman, setTombHuman] = useState("1");
+  const [tombHorde, setTombHorde] = useState("1");
+  const [tombLd, setTombLd] = useState("1");
+  const [tombUndead, setTombUndead] = useState("1");
+  const [mimicWhite, setMimicWhite] = useState("0");
+  const [mimicRed, setMimicRed] = useState("0");
+  const [mimicGreen, setMimicGreen] = useState("0");
+  const [mimicBlack, setMimicBlack] = useState("0");
+  const [mimicBlue, setMimicBlue] = useState("0");
+  const [mimicPurple, setMimicPurple] = useState("0");
+  const [artifacts, setArtifacts] = useState<Record<string, number>>({});
+  const [error, setError] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsLoading(true)
-    setError("")
+    e.preventDefault();
+    setIsLoading(true);
+    setError("");
 
     try {
-      const response = await fetch("/api/members", {
+      const memberResponse = await fetch("/api/members", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name }),
-      })
+        body: JSON.stringify({
+          name,
+          journey_chapter: parseInt(journeyChapter),
+          journey_stage: parseInt(journeyStage),
+          tos_level: parseInt(tosLevel),
+          ton_level: parseInt(tonLevel),
+          tomb_elf: parseInt(tombElf),
+          tomb_human: parseInt(tombHuman),
+          tomb_horde: parseInt(tombHorde),
+          tomb_ld: parseInt(tombLd),
+          tomb_undead: parseInt(tombUndead),
+          mimic_white: parseInt(mimicWhite),
+          mimic_red: parseInt(mimicRed),
+          mimic_green: parseInt(mimicGreen),
+          mimic_black: parseInt(mimicBlack),
+          mimic_blue: parseInt(mimicBlue),
+          mimic_purple: parseInt(mimicPurple),
+          artifacts,
+        }),
+      });
 
-      const data = await response.json()
+      const memberData = await memberResponse.json();
 
-      if (response.ok) {
-        router.push("/dashboard")
-        router.refresh()
+      if (memberResponse.ok) {
+        router.push("/dashboard");
+        router.refresh();
       } else {
-        setError(data.error || "Errore durante l'aggiunta del membro")
+        setError(memberData.error || "Error adding member");
       }
     } catch (err) {
-      setError("Errore di connessione")
+      setError("Connection error");
     } finally {
-      setIsLoading(false)
+      setIsLoading(false);
     }
-  }
+  };
+
+  const updateArtifact = (artifactName: string, value: number) => {
+    setArtifacts((prev) => ({
+      ...prev,
+      [artifactName]: Math.max(0, Math.min(99, value)),
+    }));
+  };
+
+  const getArtifactCount = (artifactName: string) => {
+    return artifacts[artifactName] || 0;
+  };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-red-900 to-slate-900">
       <DashboardHeader />
 
-      <main className="container mx-auto px-4 py-8">
+      <main className="ml-64 container mx-auto px-4 py-8">
         <Link href="/dashboard">
-          <Button variant="ghost" className="mb-6 text-purple-300 hover:bg-purple-500/10 hover:text-purple-100">
+          <Button
+            variant="ghost"
+            className="cursor-pointer mb-6 text-red-300 hover:bg-red-500/10 hover:text-red-100"
+          >
             <ArrowLeft className="mr-2 h-4 w-4" />
-            Torna alla Dashboard
+            Back to Dashboard
           </Button>
         </Link>
 
-        <Card className="mx-auto max-w-md border-purple-500/20 bg-slate-900/50 backdrop-blur">
-          <CardHeader>
-            <CardTitle className="text-2xl text-purple-100">Aggiungi Nuovo Membro</CardTitle>
-            <CardDescription className="text-purple-300">
-              Inserisci il nome del nuovo membro della gilda
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name" className="text-purple-200">
-                  Nome Membro
-                </Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder="Es: Saintoris"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  className="border-purple-500/30 bg-slate-800/50 text-purple-100 placeholder:text-purple-400/50"
-                  required
-                />
-              </div>
-              {error && <p className="text-sm text-red-400">{error}</p>}
-              <Button type="submit" className="w-full bg-purple-600 hover:bg-purple-700" disabled={isLoading}>
-                {isLoading ? "Aggiunta in corso..." : "Aggiungi Membro"}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+        <div className="mx-auto max-w-4xl">
+          <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur">
+            <CardHeader>
+              <CardTitle className="text-2xl text-slate-100">
+                Add New Member
+              </CardTitle>
+              <CardDescription className="text-slate-300">
+                Enter member details and initial progress
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleSubmit} className="space-y-6">
+                {/* Member Name */}
+                <div className="space-y-2">
+                  <Label htmlFor="name" className="text-slate-200">
+                    Member Name
+                  </Label>
+                  <Input
+                    id="name"
+                    type="text"
+                    placeholder="Ex: Saintoris"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
+                    required
+                  />
+                </div>
+
+                {/* Journey */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold text-slate-100">
+                    Journey
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label
+                        htmlFor="journeyChapter"
+                        className="text-slate-300"
+                      >
+                        Chapter
+                      </Label>
+                      <Input
+                        id="journeyChapter"
+                        type="number"
+                        value={journeyChapter}
+                        onChange={(e) => setJourneyChapter(e.target.value)}
+                        className="border-slate-700 bg-slate-800/50 text-slate-100"
+                        min="1"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="journeyStage" className="text-slate-300">
+                        Stage
+                      </Label>
+                      <Input
+                        id="journeyStage"
+                        type="number"
+                        value={journeyStage}
+                        onChange={(e) => setJourneyStage(e.target.value)}
+                        className="border-slate-700 bg-slate-800/50 text-slate-100"
+                        min="1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Towers */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold text-slate-100">
+                    Towers
+                  </h3>
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="tosLevel" className="text-slate-300">
+                        Tower of Souls
+                      </Label>
+                      <Input
+                        id="tosLevel"
+                        type="number"
+                        value={tosLevel}
+                        onChange={(e) => setTosLevel(e.target.value)}
+                        className="border-slate-700 bg-slate-800/50 text-slate-100"
+                        min="1"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="tonLevel" className="text-slate-300">
+                        Tower of Night
+                      </Label>
+                      <Input
+                        id="tonLevel"
+                        type="number"
+                        value={tonLevel}
+                        onChange={(e) => setTonLevel(e.target.value)}
+                        className="border-slate-700 bg-slate-800/50 text-slate-100"
+                        min="1"
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tombs */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold text-slate-100">
+                    Tombs
+                  </h3>
+                  <div className="grid grid-cols-5 gap-3">
+                    {["elf", "human", "horde", "ld", "undead"].map((race) => {
+                      const setters = {
+                        elf: setTombElf,
+                        human: setTombHuman,
+                        horde: setTombHorde,
+                        ld: setTombLd,
+                        undead: setTombUndead,
+                      };
+                      const values = {
+                        elf: tombElf,
+                        human: tombHuman,
+                        horde: tombHorde,
+                        ld: tombLd,
+                        undead: tombUndead,
+                      };
+                      return (
+                        <div key={race} className="space-y-2">
+                          <Label
+                            htmlFor={`tomb${race}`}
+                            className="text-slate-300 capitalize text-sm"
+                          >
+                            {race === "ld" ? "L/D" : race}
+                          </Label>
+                          <Input
+                            id={`tomb${race}`}
+                            type="number"
+                            value={values[race as keyof typeof values]}
+                            onChange={(e) =>
+                              setters[race as keyof typeof setters](
+                                e.target.value
+                              )
+                            }
+                            className="border-slate-700 bg-slate-800/50 text-slate-100"
+                            min="1"
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Mimics */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold text-slate-100">
+                    Mimics
+                  </h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    {["white", "red", "green", "black", "blue", "purple"].map(
+                      (color) => {
+                        const setters = {
+                          white: setMimicWhite,
+                          red: setMimicRed,
+                          green: setMimicGreen,
+                          black: setMimicBlack,
+                          blue: setMimicBlue,
+                          purple: setMimicPurple,
+                        };
+                        const values = {
+                          white: mimicWhite,
+                          red: mimicRed,
+                          green: mimicGreen,
+                          black: mimicBlack,
+                          blue: mimicBlue,
+                          purple: mimicPurple,
+                        };
+                        return (
+                          <div key={color} className="space-y-2">
+                            <Label
+                              htmlFor={`mimic${color}`}
+                              className="text-slate-300 capitalize text-sm"
+                            >
+                              {color}
+                            </Label>
+                            <Input
+                              id={`mimic${color}`}
+                              type="number"
+                              value={values[color as keyof typeof values]}
+                              onChange={(e) =>
+                                setters[color as keyof typeof setters](
+                                  e.target.value
+                                )
+                              }
+                              className="border-slate-700 bg-slate-800/50 text-slate-100"
+                              min="0"
+                            />
+                          </div>
+                        );
+                      }
+                    )}
+                  </div>
+                </div>
+
+                {/* Artifacts */}
+                <div className="space-y-2">
+                  <h3 className="text-lg font-semibold text-slate-100">
+                    Artifacts
+                  </h3>
+                  <div className="grid grid-cols-4 gap-3">
+                    {ARTIFACTS.map((artifact) => (
+                      <div
+                        key={artifact}
+                        className="flex flex-col items-center gap-2"
+                      >
+                        <Image
+                          src={`/assetsoul/artifact/${artifact}.webp`}
+                          alt={artifact}
+                          width={48}
+                          height={48}
+                          className="rounded-lg"
+                        />
+                        <div className="flex items-center gap-2">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="cursor-pointer h-8 w-8 p-0"
+                            onClick={() =>
+                              updateArtifact(
+                                artifact,
+                                getArtifactCount(artifact) - 1
+                              )
+                            }
+                          >
+                            -
+                          </Button>
+                          <span className="text-sm font-bold text-slate-100 w-8 text-center">
+                            {getArtifactCount(artifact)}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="cursor-pointer h-8 w-8 p-0"
+                            onClick={() =>
+                              updateArtifact(
+                                artifact,
+                                getArtifactCount(artifact) + 1
+                              )
+                            }
+                          >
+                            +
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {error && <p className="text-sm text-red-400">{error}</p>}
+                <Button
+                  type="submit"
+                  className="w-full cursor-pointer bg-red-600 hover:bg-red-700"
+                  disabled={isLoading}
+                >
+                  {isLoading ? "Adding..." : "Add Member"}
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
-  )
+  );
 }

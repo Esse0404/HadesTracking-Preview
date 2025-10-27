@@ -1,78 +1,131 @@
-import { createClient } from "@/lib/supabase/server"
-import { NextResponse } from "next/server"
+import { createClient } from "@/lib/supabase/server";
+import { NextResponse } from "next/server";
+
+export async function GET() {
+  try {
+    const supabase = await createClient();
+
+    const { data: members, error } = await supabase
+      .from("guild_members")
+      .select("id, name, created_at")
+      .order("name");
+
+    if (error) {
+      throw error;
+    }
+
+    return NextResponse.json({ members });
+  } catch (error) {
+    console.error("[v0] Error fetching members:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
 
 export async function POST(request: Request) {
   try {
-    const { name } = await request.json()
+    const {
+      name,
+      journey_chapter,
+      journey_stage,
+      tos_level,
+      ton_level,
+      tomb_elf,
+      tomb_human,
+      tomb_horde,
+      tomb_ld,
+      tomb_undead,
+      mimic_white,
+      mimic_red,
+      mimic_green,
+      mimic_black,
+      mimic_blue,
+      mimic_purple,
+      artifacts,
+    } = await request.json();
 
     if (!name || name.trim().length === 0) {
-      return NextResponse.json({ error: "Il nome è obbligatorio" }, { status: 400 })
+      return NextResponse.json({ error: "Name is required" }, { status: 400 });
     }
 
-    const supabase = await createClient()
+    const supabase = await createClient();
 
     // Insert new member
     const { data: member, error: memberError } = await supabase
       .from("guild_members")
       .insert({ name: name.trim() })
       .select()
-      .single()
+      .single();
 
     if (memberError) {
       if (memberError.code === "23505") {
         // Unique constraint violation
-        return NextResponse.json({ error: "Un membro con questo nome esiste già" }, { status: 400 })
+        return NextResponse.json(
+          { error: "A member with this name already exists" },
+          { status: 400 }
+        );
       }
-      throw memberError
+      throw memberError;
     }
 
-    // Create default progress record for the new member
+    // Create progress with provided values or defaults
     const { error: progressError } = await supabase.from("progress").insert({
       member_id: member.id,
-      journey_chapter: 1,
-      journey_stage: 1,
-      tos_level: 1,
-      ton_level: 1,
-      tomb_elf: 1,
-      tomb_human: 1,
-      tomb_horde: 1,
-      tomb_ld: 1,
-      tomb_undead: 1,
-      mimic_score: 0,
-    })
+      journey_chapter: journey_chapter || 1,
+      journey_stage: journey_stage || 1,
+      tos_level: tos_level || 1,
+      ton_level: ton_level || 1,
+      tomb_elf: tomb_elf || 1,
+      tomb_human: tomb_human || 1,
+      tomb_horde: tomb_horde || 1,
+      tomb_ld: tomb_ld || 1,
+      tomb_undead: tomb_undead || 1,
+      mimic_white: mimic_white || 0,
+      mimic_red: mimic_red || 0,
+      mimic_green: mimic_green || 0,
+      mimic_black: mimic_black || 0,
+      mimic_blue: mimic_blue || 0,
+      mimic_purple: mimic_purple || 0,
+      artifacts: artifacts || {},
+    });
 
     if (progressError) {
-      throw progressError
+      throw progressError;
     }
 
-    return NextResponse.json({ success: true, member })
+    return NextResponse.json({ success: true, id: member.id, member });
   } catch (error) {
-    console.error("[v0] Error creating member:", error)
-    return NextResponse.json({ error: "Errore del server" }, { status: 500 })
+    console.error("[v0] Error creating member:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }
 
 export async function DELETE(request: Request) {
   try {
-    const { searchParams } = new URL(request.url)
-    const memberId = searchParams.get("id")
+    const { searchParams } = new URL(request.url);
+    const memberId = searchParams.get("id");
 
     if (!memberId) {
-      return NextResponse.json({ error: "ID membro mancante" }, { status: 400 })
+      return NextResponse.json(
+        { error: "Member ID is required" },
+        { status: 400 }
+      );
     }
 
-    const supabase = await createClient()
+    const supabase = await createClient();
 
     // Delete member (progress will be deleted automatically due to CASCADE)
-    const { error } = await supabase.from("guild_members").delete().eq("id", memberId)
+    const { error } = await supabase
+      .from("guild_members")
+      .delete()
+      .eq("id", memberId);
 
     if (error) {
-      throw error
+      throw error;
     }
 
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("[v0] Error deleting member:", error)
-    return NextResponse.json({ error: "Errore del server" }, { status: 500 })
+    console.error("[v0] Error deleting member:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
   }
 }

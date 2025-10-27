@@ -1,16 +1,220 @@
-"use client"
+"use client";
 
-import { Swords } from "lucide-react"
+import { Users, Trophy, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { useState } from "react";
 
 export function DashboardHeader() {
+  const pathname = usePathname();
+  const [isRankingsOpen, setIsRankingsOpen] = useState(false);
+  const [isMainOpen, setIsMainOpen] = useState(false);
+  const [isMimicsOpen, setIsMimicsOpen] = useState(false);
+  const [isTombsOpen, setIsTombsOpen] = useState(false);
+
+  const mimicColors = ["white", "red", "green", "black", "blue", "purple"];
+  const races = ["elf", "human", "horde", "ld", "undead"];
+
   return (
-    <header className="border-b border-purple-500/20 bg-slate-900/50 backdrop-blur">
-      <div className="container mx-auto flex items-center justify-between px-4 py-4">
-        <div className="flex items-center gap-2">
-          <Swords className="h-6 w-6 text-purple-400" />
-          <span className="text-xl font-bold text-purple-100">Souls Guild Tracker</span>
+    <header className="fixed left-0 top-0 h-full w-64 border-r border-red-500/20 bg-slate-900/50 backdrop-blur flex flex-col">
+      {/* Logo */}
+      <Link
+        href="/"
+        className="flex flex-col items-center gap-2 p-6 border-b border-red-500/20"
+      >
+        <Image
+          src="/hades.webp"
+          alt="Hades Logo"
+          width={80}
+          height={80}
+          className="rounded"
+        />
+        <span className="text-xl font-bold text-red-100">Hades Portal</span>
+      </Link>
+
+      {/* Navigation */}
+      <nav className="flex-1 py-6 px-4 space-y-2">
+        {/* Guild Members */}
+        <Link
+          href="/dashboard"
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 cursor-pointer ${
+            pathname === "/dashboard"
+              ? "bg-slate-800 text-red-100"
+              : "text-slate-400"
+          }`}
+        >
+          <Users className="h-5 w-5" />
+          <span className="font-medium">Guild Members</span>
+        </Link>
+
+        {/* Mimic Events */}
+        <Link
+          href="/mimic-events"
+          className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 cursor-pointer ${
+            pathname?.startsWith("/mimic-events")
+              ? "bg-slate-800 text-red-100"
+              : "text-slate-400"
+          }`}
+        >
+          <Image
+            src="/assetsoul/red.webp"
+            alt="Mimic Events"
+            width={20}
+            height={20}
+            className="rounded"
+          />
+          <span className="font-medium">Mimic Events</span>
+        </Link>
+
+        {/* Rankings with Dropdown */}
+        <div className="relative">
+          <button
+            onClick={() => setIsRankingsOpen(!isRankingsOpen)}
+            className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 ${
+              pathname?.startsWith("/rankings")
+                ? "bg-slate-800 text-red-100"
+                : "text-slate-400"
+            }`}
+          >
+            <div className="flex items-center gap-2">
+              <Trophy className="h-5 w-5" />
+              <span className="font-medium">Rankings</span>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 transition-transform ${
+                isRankingsOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+
+          {/* Dropdown Menu */}
+          {isRankingsOpen && (
+            <div className="mt-2 ml-4 space-y-1">
+              {/* Rankings Page Link */}
+              <Link
+                href="/rankings"
+                className="block px-4 py-2 text-sm text-slate-400 hover:text-slate-200 transition-colors rounded hover:bg-slate-800 cursor-pointer"
+                onClick={() => setIsRankingsOpen(false)}
+              >
+                Rankings Page
+              </Link>
+              {/* Main - Expandable */}
+              <div>
+                <button
+                  onClick={() => setIsMainOpen(!isMainOpen)}
+                  className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-400 hover:text-slate-200 transition-colors rounded hover:bg-slate-800 cursor-pointer"
+                >
+                  <span>Main</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${
+                      isMainOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isMainOpen && (
+                  <div className="ml-4 space-y-1">
+                    <Link
+                      href="/rankings/journey"
+                      className="block px-4 py-2 rounded hover:bg-slate-800 text-sm text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                      onClick={() => {
+                        setIsRankingsOpen(false);
+                        setIsMainOpen(false);
+                      }}
+                    >
+                      Journey
+                    </Link>
+                    <Link
+                      href="/rankings/tos"
+                      className="block px-4 py-2 rounded hover:bg-slate-800 text-sm text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                      onClick={() => {
+                        setIsRankingsOpen(false);
+                        setIsMainOpen(false);
+                      }}
+                    >
+                      Tower of Souls
+                    </Link>
+                    <Link
+                      href="/rankings/ton"
+                      className="block px-4 py-2 rounded hover:bg-slate-800 text-sm text-slate-400 hover:text-slate-200 transition-colors cursor-pointer"
+                      onClick={() => {
+                        setIsRankingsOpen(false);
+                        setIsMainOpen(false);
+                      }}
+                    >
+                      Tower of Night
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              {/* Mimics - Expandable */}
+              <div>
+                <button
+                  onClick={() => setIsMimicsOpen(!isMimicsOpen)}
+                  className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-400 hover:text-slate-200 transition-colors rounded hover:bg-slate-800 cursor-pointer"
+                >
+                  <span>Mimics</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${
+                      isMimicsOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isMimicsOpen && (
+                  <div className="ml-4 space-y-1">
+                    {mimicColors.map((color) => (
+                      <Link
+                        key={color}
+                        href={`/rankings/mimic/${color}`}
+                        className="block px-4 py-2 rounded hover:bg-slate-800 text-sm text-slate-400 hover:text-slate-200 transition-colors capitalize cursor-pointer"
+                        onClick={() => {
+                          setIsRankingsOpen(false);
+                          setIsMimicsOpen(false);
+                        }}
+                      >
+                        {color}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Tombs - Expandable */}
+              <div>
+                <button
+                  onClick={() => setIsTombsOpen(!isTombsOpen)}
+                  className="w-full flex items-center justify-between px-4 py-2 text-sm text-slate-400 hover:text-slate-200 transition-colors rounded hover:bg-slate-800 cursor-pointer"
+                >
+                  <span>Tombs</span>
+                  <ChevronDown
+                    className={`h-3 w-3 transition-transform ${
+                      isTombsOpen ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {isTombsOpen && (
+                  <div className="ml-4 space-y-1">
+                    {races.map((race) => (
+                      <Link
+                        key={race}
+                        href={`/rankings/tomb/${race}`}
+                        className="block px-4 py-2 rounded hover:bg-slate-800 text-sm text-slate-400 hover:text-slate-200 transition-colors capitalize cursor-pointer"
+                        onClick={() => {
+                          setIsRankingsOpen(false);
+                          setIsTombsOpen(false);
+                        }}
+                      >
+                        {race === "ld" ? "L/D" : race}
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </div>
-      </div>
+      </nav>
     </header>
-  )
+  );
 }

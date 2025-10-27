@@ -27,8 +27,13 @@ CREATE TABLE IF NOT EXISTS progress (
   tomb_ld INTEGER DEFAULT 1 CHECK (tomb_ld >= 1 AND tomb_ld <= 1000),
   tomb_undead INTEGER DEFAULT 1 CHECK (tomb_undead >= 1 AND tomb_undead <= 1000),
   
-  -- Mimic score (can reach 1 trillion)
-  mimic_score BIGINT DEFAULT 0 CHECK (mimic_score >= 0 AND mimic_score <= 1000000000000),
+  -- Mimic scores (can reach 1 trillion each)
+  mimic_white BIGINT DEFAULT 0 CHECK (mimic_white >= 0 AND mimic_white <= 1000000000000),
+  mimic_red BIGINT DEFAULT 0 CHECK (mimic_red >= 0 AND mimic_red <= 1000000000000),
+  mimic_green BIGINT DEFAULT 0 CHECK (mimic_green >= 0 AND mimic_green <= 1000000000000),
+  mimic_black BIGINT DEFAULT 0 CHECK (mimic_black >= 0 AND mimic_black <= 1000000000000),
+  mimic_blue BIGINT DEFAULT 0 CHECK (mimic_blue >= 0 AND mimic_blue <= 1000000000000),
+  mimic_purple BIGINT DEFAULT 0 CHECK (mimic_purple >= 0 AND mimic_purple <= 1000000000000),
   
   updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
   
@@ -63,7 +68,7 @@ INSERT INTO guild_members (name) VALUES
 ON CONFLICT (name) DO NOTHING;
 
 -- Create progress records for sample members
-INSERT INTO progress (member_id, journey_chapter, journey_stage, tos_level, ton_level, tomb_elf, tomb_human, tomb_horde, tomb_ld, tomb_undead, mimic_score)
-SELECT id, 1, 60, 100, 50, 100, 100, 100, 100, 100, 1000000
+INSERT INTO progress (member_id, journey_chapter, journey_stage, tos_level, ton_level, tomb_elf, tomb_human, tomb_horde, tomb_ld, tomb_undead, mimic_white, mimic_red, mimic_green, mimic_black, mimic_blue, mimic_purple)
+SELECT id, 1, 60, 100, 50, 100, 100, 100, 100, 100, 1000000, 1000000, 1000000, 1000000, 1000000, 1000000
 FROM guild_members
 ON CONFLICT (member_id) DO NOTHING;
