@@ -1,6 +1,6 @@
 "use client";
 
-import { Users, Trophy, ChevronDown, LogOut } from "lucide-react";
+import { ChevronDown, LogOut } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import Image from "next/image";
@@ -52,7 +52,13 @@ export function DashboardHeader() {
                 : "text-slate-400"
             }`}
           >
-            <Users className="h-5 w-5" />
+            <Image
+              src="/assetsoul/icon/noah.webp"
+              alt="Guild Members"
+              width={20}
+              height={20}
+              className="rounded"
+            />
             <span className="font-medium">Guild Members</span>
           </Link>
 
@@ -75,19 +81,44 @@ export function DashboardHeader() {
             <span className="font-medium">Mimic Events</span>
           </Link>
 
+          {/* Monthly Progress */}
+          <Link
+            href="/monthly-progress"
+            className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 cursor-pointer ${
+              pathname?.startsWith("/monthly-progress")
+                ? "bg-slate-800 text-red-100"
+                : "text-slate-400"
+            }`}
+          >
+            <Image
+              src="/assetsoul/icon/progression.webp"
+              alt="Monthly Progress"
+              width={20}
+              height={20}
+              className="rounded"
+            />
+            <span className="font-medium">Monthly Progress</span>
+          </Link>
+
           {/* Rankings with Dropdown */}
           <div className="relative">
             <button
               onClick={() => setIsRankingsOpen(!isRankingsOpen)}
-              className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 ${
+              className={`cursor-pointer w-full flex items-center justify-between px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 ${
                 pathname?.startsWith("/rankings")
                   ? "bg-slate-800 text-red-100"
                   : "text-slate-400"
               }`}
             >
               <div className="flex items-center gap-2">
-                <Trophy className="h-5 w-5" />
-                <span className="font-medium">Rankings</span>
+                <Image
+                  src="/assetsoul/icon/ranking.webp"
+                  alt="Rankings"
+                  width={20}
+                  height={20}
+                  className="rounded cursor-pointer"
+                />
+                <span className="font-medium cursor-pointer">Rankings</span>
               </div>
               <ChevronDown
                 className={`h-4 w-4 transition-transform ${
@@ -231,7 +262,7 @@ export function DashboardHeader() {
                 router.push("/");
                 router.refresh();
               }}
-              className="w-full flex items-center gap-2 px-4 py-3 rounded-lg transition-colors text-slate-400 hover:bg-red-600/20 hover:text-red-100 cursor-pointer"
+              className="w-full flex items-center gap-2 px-4 py-3 rounded-lg transition-colors text-slate-400 hover:bg-slate-600/20 hover:text-slate-100 cursor-pointer"
             >
               <LogOut className="h-5 w-5" />
               <span className="font-medium">Logout</span>
@@ -301,7 +332,13 @@ export function DashboardHeader() {
                     : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
                 }`}
               >
-                <Users className="h-5 w-5" />
+                <Image
+                  src="/assetsoul/icon/noah.webp"
+                  alt="Guild Members"
+                  width={20}
+                  height={20}
+                  className="rounded"
+                />
                 <span>Guild Members</span>
               </Link>
 
@@ -324,6 +361,25 @@ export function DashboardHeader() {
                 <span>Mimic Events</span>
               </Link>
 
+              <Link
+                href="/monthly-progress"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors ${
+                  pathname?.startsWith("/monthly-progress")
+                    ? "bg-slate-800 text-red-100"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                }`}
+              >
+                <Image
+                  src="/assetsoul/icon/progression.webp"
+                  alt="Monthly Progress"
+                  width={20}
+                  height={20}
+                  className="rounded"
+                />
+                <span>Monthly Progress</span>
+              </Link>
+
               <div className="pt-2">
                 <button
                   onClick={() => setIsMobileRankingsOpen(!isMobileRankingsOpen)}
@@ -334,7 +390,13 @@ export function DashboardHeader() {
                   }`}
                 >
                   <div className="flex items-center gap-2">
-                    <Trophy className="h-5 w-5" />
+                    <Image
+                      src="/assetsoul/icon/ranking.webp"
+                      alt="Rankings"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     <span>Rankings</span>
                   </div>
                   <ChevronDown
@@ -485,7 +547,7 @@ export function DashboardHeader() {
                     router.push("/");
                     router.refresh();
                   }}
-                  className="w-full flex items-center gap-2 px-4 py-3 rounded-lg transition-colors text-slate-400 hover:bg-red-600/20 hover:text-red-100 cursor-pointer"
+                  className="w-full flex items-center gap-2 px-4 py-3 rounded-lg transition-colors text-slate-400 hover:bg-slate-600/20 hover:text-slate-100 cursor-pointer"
                 >
                   <LogOut className="h-5 w-5" />
                   <span>Logout</span>

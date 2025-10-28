@@ -49,6 +49,7 @@ interface Member {
   id: string;
   name: string;
   power?: number;
+  avatar_url?: string | null;
   progress?: Progress[] | null;
 }
 
@@ -79,11 +80,20 @@ export function MemberCard({ member }: { member: Member }) {
   };
 
   return (
-    <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur transition-all hover:border-red-600/50">
+    <Card className="border-red-500/30 bg-slate-800/70 backdrop-blur transition-all hover:border-red-600/50">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex-1">
             <div className="flex items-center gap-2 flex-wrap">
+              {member.avatar_url && (
+                <Image
+                  src={member.avatar_url}
+                  alt={member.name}
+                  width={40}
+                  height={40}
+                  className="rounded-full border-2 border-slate-600"
+                />
+              )}
               <CardTitle className="text-xl text-slate-100">
                 {member.name}
               </CardTitle>
@@ -154,10 +164,11 @@ export function MemberCard({ member }: { member: Member }) {
           <Link href={`/dashboard/edit/${member.id}`}>
             <Button
               size="sm"
-              variant="ghost"
-              className="cursor-pointer text-slate-400 hover:bg-slate-700/20 hover:text-slate-200"
+              variant="outline"
+              className="cursor-pointer border-slate-600 bg-slate-800/50 text-slate-300 hover:bg-slate-700 hover:text-slate-100"
             >
-              <Edit className="h-4 w-4" />
+              <Edit className="mr-2 h-4 w-4" />
+              Update
             </Button>
           </Link>
         </div>

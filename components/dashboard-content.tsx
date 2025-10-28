@@ -52,22 +52,24 @@ export function DashboardContent({ members }: DashboardContentProps) {
   return (
     <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
       <div className="max-w-[1400px] mx-auto">
-        <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex-1">
+        <div className="mb-8">
+          <div className="mb-4">
             <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
               Guild Dashboard
             </h1>
             <p className="mt-2 text-slate-300">Guild member Progress Tracker</p>
-            <div className="mt-4 max-w-md">
+          </div>
+          <div className="flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+            <div className="flex-1 max-w-md">
               <MemberSearch onSearch={setSearchQuery} />
             </div>
+            <Link href="/dashboard/add-member" className="w-full sm:w-auto">
+              <Button className="cursor-pointer bg-slate-600 hover:bg-slate-700 w-full sm:w-auto">
+                <Plus className="mr-2 h-4 w-4" />
+                Add Member
+              </Button>
+            </Link>
           </div>
-          <Link href="/dashboard/add-member">
-            <Button className="cursor-pointer bg-red-600 hover:bg-red-700 w-full md:w-auto">
-              <Plus className="mr-2 h-4 w-4" />
-              Add Member
-            </Button>
-          </Link>
         </div>
 
         {filteredMembers.length === 0 ? (

@@ -7,7 +7,7 @@ export async function GET() {
 
     const { data: members, error } = await supabase
       .from("guild_members")
-      .select("id, name, power, created_at")
+      .select("id, name, power, avatar_url, created_at")
       .order("name");
 
     if (error) {
@@ -26,6 +26,7 @@ export async function POST(request: Request) {
     const {
       name,
       power,
+      avatar_url,
       journey_chapter,
       journey_stage,
       tos_level,
@@ -53,7 +54,11 @@ export async function POST(request: Request) {
     // Insert new member
     const { data: member, error: memberError } = await supabase
       .from("guild_members")
-      .insert({ name: name.trim(), power: power || 0 })
+      .insert({
+        name: name.trim(),
+        power: power || 0,
+        avatar_url: avatar_url || null,
+      })
       .select()
       .single();
 
@@ -117,6 +122,7 @@ export async function PUT(request: Request) {
     const updateData: any = {};
     if (name !== undefined) updateData.name = name.trim();
     if (power !== undefined) updateData.power = power;
+    if (data.avatar_url !== undefined) updateData.avatar_url = data.avatar_url;
 
     const { error } = await supabase
       .from("guild_members")

@@ -48,6 +48,8 @@ const ARTIFACTS = [
 export default function AddMemberPage() {
   const [name, setName] = useState("");
   const [power, setPower] = useState("0");
+  const [avatarFile, setAvatarFile] = useState<File | null>(null);
+  const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
   const [journeyChapter, setJourneyChapter] = useState("1");
   const [journeyStage, setJourneyStage] = useState("1");
   const [tosLevel, setTosLevel] = useState("1");
@@ -83,10 +85,46 @@ export default function AddMemberPage() {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
 
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 2 * 1024 * 1024) {
+        setError("Avatar image must be less than 2MB");
+        return;
+      }
+      setAvatarFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setAvatarPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
+
+    let avatarUrl = null;
+
+    // Upload avatar if provided
+    if (avatarFile) {
+      const formData = new FormData();
+      formData.append("file", avatarFile);
+      const uploadResponse = await fetch("/api/upload-avatar", {
+        method: "POST",
+        body: formData,
+      });
+      if (uploadResponse.ok) {
+        const uploadData = await uploadResponse.json();
+        avatarUrl = uploadData.url;
+      } else {
+        setError("Failed to upload avatar");
+        setIsLoading(false);
+        return;
+      }
+    }
 
     try {
       const memberResponse = await fetch("/api/members", {
@@ -95,6 +133,7 @@ export default function AddMemberPage() {
         body: JSON.stringify({
           name,
           power: parseInt(power),
+          avatar_url: avatarUrl,
           journey_chapter: parseInt(journeyChapter),
           journey_stage: parseInt(journeyStage),
           tos_level: parseInt(tosLevel),
@@ -164,7 +203,7 @@ export default function AddMemberPage() {
           <Link href="/dashboard">
             <Button
               variant="ghost"
-              className="cursor-pointer mb-6 text-red-300 hover:bg-red-500/10 hover:text-red-100"
+              className="cursor-pointer mb-6 text-slate-300 hover:bg-slate-500/10 hover:text-slate-100"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Dashboard
@@ -183,20 +222,56 @@ export default function AddMemberPage() {
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-6">
-                  {/* Member Name */}
-                  <div className="space-y-2">
-                    <Label htmlFor="name" className="text-slate-200">
-                      Member Name
-                    </Label>
-                    <Input
-                      id="name"
-                      type="text"
-                      placeholder="Ex: Saintoris"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
-                      required
-                    />
+                  {/* Member Name and Avatar */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="name" className="text-slate-200">
+                        Member Name
+                      </Label>
+                      <Input
+                        id="name"
+                        type="text"
+                        placeholder="Ex: Saintoris"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        className="border-slate-700 bg-slate-800/50 text-slate-100 placeholder:text-slate-500"
+                        required
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="avatar" className="text-slate-200">
+                        Avatar (Optional, max 2MB)
+                      </Label>
+                      <div className="flex items-center gap-3">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() =>
+                            document.getElementById("avatar")?.click()
+                          }
+                          className="cursor-pointer border-slate-600 bg-slate-800/50 text-slate-300 hover:bg-slate-700 hover:text-slate-100"
+                        >
+                          Upload
+                        </Button>
+                        <input
+                          id="avatar"
+                          type="file"
+                          accept="image/*"
+                          onChange={handleAvatarChange}
+                          className="hidden"
+                        />
+                        {avatarPreview && (
+                          <Image
+                            src={avatarPreview}
+                            alt="Avatar preview"
+                            width={48}
+                            height={48}
+                            className="rounded-full border-2 border-slate-600"
+                          />
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {/* GVG Power */}
@@ -476,270 +551,276 @@ export default function AddMemberPage() {
                   {/* Stats */}
                   <div className="space-y-4">
                     <h3 className="text-lg font-semibold text-slate-100">
-                      Relics (1-60)
+                      Relics (0-60)
                     </h3>
 
-                    {/* Strength */}
-                    <div className="space-y-3">
-                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
-                        <Image
-                          src="/assetsoul/type/strenght.webp"
-                          alt="Strength"
-                          width={20}
-                          height={20}
-                          className="rounded"
-                        />
-                        Strength
-                      </h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/str1.webp"
-                            alt="STR 1"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={strength1}
-                            onChange={(e) => setStrength1(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/str2.webp"
-                            alt="STR 2"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={strength2}
-                            onChange={(e) => setStrength2(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/str3.webp"
-                            alt="STR 3"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={strength3}
-                            onChange={(e) => setStrength3(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/str4.webp"
-                            alt="STR 4"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={strength4}
-                            onChange={(e) => setStrength4(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Agility */}
-                    <div className="space-y-3">
-                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
+                    {/* Header Row */}
+                    <div className="grid grid-cols-3 gap-4">
+                      <h4 className="text-sm font-semibold text-slate-300 flex items-center gap-1">
                         <Image
                           src="/assetsoul/type/agility.webp"
                           alt="Agility"
-                          width={20}
-                          height={20}
+                          width={16}
+                          height={16}
                           className="rounded"
                         />
                         Agility
                       </h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/agi1.webp"
-                            alt="AGI 1"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={agility1}
-                            onChange={(e) => setAgility1(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/agi2.webp"
-                            alt="AGI 2"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={agility2}
-                            onChange={(e) => setAgility2(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/agi3.webp"
-                            alt="AGI 3"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={agility3}
-                            onChange={(e) => setAgility3(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/agi4.webp"
-                            alt="AGI 4"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={agility4}
-                            onChange={(e) => setAgility4(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Intelligence */}
-                    <div className="space-y-3">
-                      <h4 className="text-md font-semibold text-slate-300 flex items-center gap-2">
+                      <h4 className="text-sm font-semibold text-slate-300 flex items-center gap-1">
                         <Image
                           src="/assetsoul/type/intelligence.webp"
                           alt="Intelligence"
-                          width={20}
-                          height={20}
+                          width={16}
+                          height={16}
                           className="rounded"
                         />
                         Intelligence
                       </h4>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/int1.webp"
-                            alt="INT 1"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={intelligence1}
-                            onChange={(e) => setIntelligence1(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/int2.webp"
-                            alt="INT 2"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={intelligence2}
-                            onChange={(e) => setIntelligence2(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/int3.webp"
-                            alt="INT 3"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={intelligence3}
-                            onChange={(e) => setIntelligence3(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Image
-                            src="/assetsoul/relics/int4.webp"
-                            alt="INT 4"
-                            width={24}
-                            height={24}
-                            className="rounded"
-                          />
-                          <Input
-                            type="number"
-                            min="0"
-                            max="60"
-                            placeholder="1-60"
-                            value={intelligence4}
-                            onChange={(e) => setIntelligence4(e.target.value)}
-                            className="border-slate-700 bg-slate-800/50 text-slate-100 w-20"
-                          />
-                        </div>
+                      <h4 className="text-sm font-semibold text-slate-300 flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/type/strenght.webp"
+                          alt="Strength"
+                          width={16}
+                          height={16}
+                          className="rounded"
+                        />
+                        Strength
+                      </h4>
+                    </div>
+
+                    {/* Row 1: All 1s and 2s */}
+                    <div className="grid grid-cols-6 gap-2">
+                      {/* Agility 1 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/agi1.webp"
+                          alt="AGI 1"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={agility1}
+                          onChange={(e) => setAgility1(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Agility 2 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/agi2.webp"
+                          alt="AGI 2"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={agility2}
+                          onChange={(e) => setAgility2(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Intelligence 1 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/int1.webp"
+                          alt="INT 1"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={intelligence1}
+                          onChange={(e) => setIntelligence1(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Intelligence 2 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/int2.webp"
+                          alt="INT 2"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={intelligence2}
+                          onChange={(e) => setIntelligence2(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Strength 1 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/str1.webp"
+                          alt="STR 1"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={strength1}
+                          onChange={(e) => setStrength1(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Strength 2 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/str2.webp"
+                          alt="STR 2"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={strength2}
+                          onChange={(e) => setStrength2(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                    </div>
+
+                    {/* Row 2: All 3s and 4s */}
+                    <div className="grid grid-cols-6 gap-2">
+                      {/* Agility 3 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/agi3.webp"
+                          alt="AGI 3"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={agility3}
+                          onChange={(e) => setAgility3(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Agility 4 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/agi4.webp"
+                          alt="AGI 4"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={agility4}
+                          onChange={(e) => setAgility4(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Intelligence 3 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/int3.webp"
+                          alt="INT 3"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={intelligence3}
+                          onChange={(e) => setIntelligence3(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Intelligence 4 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/int4.webp"
+                          alt="INT 4"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={intelligence4}
+                          onChange={(e) => setIntelligence4(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Strength 3 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/str3.webp"
+                          alt="STR 3"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={strength3}
+                          onChange={(e) => setStrength3(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
+                      </div>
+                      {/* Strength 4 */}
+                      <div className="flex items-center gap-1">
+                        <Image
+                          src="/assetsoul/relics/str4.webp"
+                          alt="STR 4"
+                          width={20}
+                          height={20}
+                          className="rounded"
+                        />
+                        <Input
+                          type="number"
+                          min="0"
+                          max="60"
+                          placeholder="0-60"
+                          value={strength4}
+                          onChange={(e) => setStrength4(e.target.value)}
+                          className="border-slate-700 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                        />
                       </div>
                     </div>
                   </div>
@@ -803,7 +884,7 @@ export default function AddMemberPage() {
                   {error && <p className="text-sm text-red-400">{error}</p>}
                   <Button
                     type="submit"
-                    className="w-full cursor-pointer bg-red-600 hover:bg-red-700"
+                    className="w-full cursor-pointer bg-slate-600 hover:bg-slate-700"
                     disabled={isLoading}
                   >
                     {isLoading ? "Adding..." : "Add Member"}

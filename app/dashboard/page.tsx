@@ -1,10 +1,13 @@
 import { createClient } from "@/lib/supabase/server";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { DashboardContent } from "@/components/dashboard-content";
+import Image from "next/image";
 
 interface Member {
   id: string;
   name: string;
+  power?: number;
+  avatar_url?: string | null;
   created_at: string;
 }
 
@@ -72,9 +75,25 @@ export default async function DashboardPage() {
   );
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
-      <DashboardContent members={membersWithProgress} />
+    <div className="min-h-screen relative">
+      {/* Background Image */}
+      <div className="fixed inset-0 z-0">
+        <Image
+          src="/assetsoul/hadesbg.webp"
+          alt="Hades Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-slate-900/95"></div>
+      </div>
+
+      {/* Content */}
+      <div className="relative z-10">
+        <DashboardHeader />
+        <DashboardContent members={membersWithProgress} />
+      </div>
     </div>
   );
 }

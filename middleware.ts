@@ -5,13 +5,22 @@ export function middleware(request: NextRequest) {
   const authCookie = request.cookies.get("hades_auth");
   const isAuthenticated = authCookie?.value === "authenticated";
 
+  // Escludi le API di autenticazione (devono essere pubbliche)
+  if (request.nextUrl.pathname.startsWith("/api/auth")) {
+    return NextResponse.next();
+  }
+
   // Proteggi solo le route che richiedono autenticazione
-  const protectedPaths = ["/dashboard", "/rankings", "/mimic-events"];
+  const protectedPaths = ["/dashboard", "/rankings", "/mimic-events", "/api"];
   const isProtectedPath = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );
 
   if (isProtectedPath && !isAuthenticated) {
+    // Redirect to home for pages, return 401 for API calls
+    if (request.nextUrl.pathname.startsWith("/api")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     return NextResponse.redirect(new URL("/", request.url));
   }
 
@@ -19,5 +28,15 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/rankings/:path*", "/mimic-events/:path*"],
+  matcher: [
+    "/dashboard/:path*",
+    "/rankings/:path*",
+    "/mimic-events/:path*",
+    "/api/members/:path*",
+    "/api/progress/:path*",
+    "/api/mimic-events/:path*",
+    "/api/mimic-event-scores/:path*",
+    "/api/upload-avatar/:path*",
+    "/api/monthly-progress/:path*",
+  ],
 };

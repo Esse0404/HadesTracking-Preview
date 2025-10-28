@@ -38,7 +38,7 @@ export default async function EditMemberPage({ params }: PageProps) {
           <Link href="/dashboard">
             <Button
               variant="ghost"
-              className="mb-6 text-slate-400 hover:bg-red-500/10 hover:text-slate-200 cursor-pointer"
+              className="mb-6 text-slate-400 hover:bg-slate-500/10 hover:text-slate-200 cursor-pointer"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Dashboard

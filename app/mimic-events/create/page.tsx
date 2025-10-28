@@ -100,7 +100,7 @@ export default function CreateEventPage() {
           <Link href="/mimic-events">
             <Button
               variant="ghost"
-              className="mb-6 text-slate-400 hover:bg-red-500/10 hover:text-slate-200 cursor-pointer"
+              className="mb-6 text-slate-400 hover:bg-slate-500/10 hover:text-slate-200 cursor-pointer"
             >
               <ArrowLeft className="mr-2 h-4 w-4" />
               Back to Events
@@ -161,7 +161,7 @@ export default function CreateEventPage() {
                           disabled={!canSelect}
                           className={`p-4 rounded-lg border-2 transition-all cursor-pointer ${
                             isSelected
-                              ? "border-red-500 bg-red-500/10"
+                              ? "border-slate-500 bg-slate-500/10"
                               : canSelect
                               ? "border-slate-600 bg-slate-800/50 hover:border-slate-500 hover:bg-slate-800/70"
                               : "border-slate-700 bg-slate-900/50 opacity-50 cursor-not-allowed"
@@ -192,7 +192,7 @@ export default function CreateEventPage() {
                         {selectedMimics.map((mimicName, index) => (
                           <div
                             key={mimicName}
-                            className="flex items-center gap-2 px-3 py-1 rounded bg-red-500/10 border border-red-500/30"
+                            className="flex items-center gap-2 px-3 py-1 rounded bg-slate-500/10 border border-slate-500/30"
                           >
                             <span className="text-xs font-bold text-red-400">
                               #{index + 1}

@@ -2,6 +2,7 @@ import { createClient } from "@/lib/supabase/server";
 import { DashboardHeader } from "@/components/dashboard-header";
 import Link from "next/link";
 import Image from "next/image";
+import BackgroundImage from "next/image";
 
 // Helper function to determine tier based on position (1-indexed)
 function getTierForPosition(position: number) {
@@ -16,6 +17,8 @@ function getTierForPosition(position: number) {
 interface Member {
   id: string;
   name: string;
+  power?: number;
+  avatar_url?: string | null;
   created_at: string;
 }
 
@@ -98,97 +101,122 @@ export default async function TombRankingPage({
   const raceName = raceNames[race] || race;
 
   return (
-    <div className="min-h-screen">
-      <DashboardHeader />
+    <div className="min-h-screen relative">
+      {/* Background Image */}
+      <div className="fixed inset-0 z-0">
+        <BackgroundImage
+          src="/assetsoul/hadesbg.webp"
+          alt="Hades Background"
+          fill
+          className="object-cover"
+          priority
+        />
+        {/* Dark overlay */}
+        <div className="absolute inset-0 bg-slate-900/95"></div>
+      </div>
 
-      <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="mb-8">
-            <Link
-              href="/rankings"
-              className="mb-4 inline-flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
-            >
-              ← Back to Rankings
-            </Link>
-            <div className="flex items-center gap-4 flex-wrap">
-              <Image
-                src={`/assetsoul/${race}.webp`}
-                alt={race}
-                width={race === "ld" ? 40 : 48}
-                height={race === "ld" ? 40 : 48}
-                className="rounded md:w-12 md:h-12"
-              />
-              <div>
-                <h1 className="text-2xl md:text-4xl font-bold text-slate-100">
-                  Tomb: {raceName}
-                </h1>
-                <p className="mt-2 text-slate-300">Race-specific rankings</p>
+      {/* Content */}
+      <div className="relative z-10">
+        <DashboardHeader />
+
+        <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
+          <div className="max-w-[1400px] mx-auto">
+            <div className="mb-8">
+              <Link
+                href="/rankings"
+                className="mb-4 inline-flex items-center text-slate-400 hover:text-slate-200 cursor-pointer"
+              >
+                ← Back to Rankings
+              </Link>
+              <div className="flex items-center gap-4 flex-wrap">
+                <Image
+                  src={`/assetsoul/${race}.webp`}
+                  alt={race}
+                  width={race === "ld" ? 40 : 48}
+                  height={race === "ld" ? 40 : 48}
+                  className="rounded md:w-12 md:h-12"
+                />
+                <div>
+                  <h1 className="text-2xl md:text-4xl font-bold text-slate-100">
+                    Tomb: {raceName}
+                  </h1>
+                  <p className="mt-2 text-slate-300">Race-specific rankings</p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="space-y-3">
-            {ranking.map((item, index) => {
-              const position = index + 1;
-              const tier = getTierForPosition(position);
+            <div className="space-y-3">
+              {ranking.map((item, index) => {
+                const position = index + 1;
+                const tier = getTierForPosition(position);
 
-              return (
-                <div
-                  key={item.member.id}
-                  className="flex items-start gap-2 md:items-center md:gap-4 rounded-lg border border-slate-700 bg-slate-900/50 p-3 md:p-4 backdrop-blur hover:bg-slate-800/50 transition-colors"
-                >
-                  <Image
-                    src={`/assetsoul/${tier}.webp`}
-                    alt={tier}
-                    width={40}
-                    height={40}
-                    className="rounded-lg md:w-14 md:h-14"
-                  />
-                  <span className="text-base md:text-xl font-bold text-slate-400 w-8 md:w-12 text-right pt-1">
-                    #{position}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1 md:gap-2 flex-wrap">
-                      <span className="text-sm md:text-lg font-bold text-slate-100">
-                        {item.member.name}
-                      </span>
-                      {item.progress.artifacts &&
-                        Object.keys(item.progress.artifacts).length > 0 && (
-                          <div className="flex items-center gap-1 flex-wrap md:flex-nowrap">
-                            {Object.entries(item.progress.artifacts)
-                              .filter(([_, count]) => count > 0)
-                              .map(([artifact, count]) => (
-                                <div
-                                  key={artifact}
-                                  className="flex items-center gap-1"
-                                >
-                                  <Image
-                                    src={`/assetsoul/artifact/${artifact}.webp`}
-                                    alt={artifact}
-                                    width={20}
-                                    height={20}
-                                    className="rounded md:w-6 md:h-6"
-                                  />
-                                  {count > 1 && (
-                                    <span className="text-xs text-slate-400">
-                                      x{count}
-                                    </span>
-                                  )}
-                                </div>
-                              ))}
-                          </div>
+                return (
+                  <div
+                    key={item.member.id}
+                    className="flex items-start gap-2 md:items-center md:gap-4 rounded-lg border border-slate-700 bg-slate-900/50 p-3 md:p-4 backdrop-blur hover:bg-slate-800/50 transition-colors"
+                  >
+                    <Image
+                      src={`/assetsoul/${tier}.webp`}
+                      alt={tier}
+                      width={40}
+                      height={40}
+                      className="rounded-lg md:w-14 md:h-14"
+                    />
+                    <span className="text-base md:text-xl font-bold text-slate-400 w-8 md:w-12 text-right pt-1">
+                      #{position}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1 md:gap-2 flex-wrap">
+                        {item.member.avatar_url && (
+                          <Image
+                            src={item.member.avatar_url}
+                            alt={item.member.name}
+                            width={32}
+                            height={32}
+                            className="rounded-full border border-slate-600 w-6 h-6 md:w-8 md:h-8"
+                          />
                         )}
+                        <span className="text-sm md:text-lg font-bold text-slate-100">
+                          {item.member.name}
+                        </span>
+                        {item.progress.artifacts &&
+                          Object.keys(item.progress.artifacts).length > 0 && (
+                            <div className="flex items-center gap-1 flex-wrap md:flex-nowrap">
+                              {Object.entries(item.progress.artifacts)
+                                .filter(([_, count]) => count > 0)
+                                .map(([artifact, count]) => (
+                                  <div
+                                    key={artifact}
+                                    className="flex items-center gap-1"
+                                  >
+                                    <Image
+                                      src={`/assetsoul/artifact/${artifact}.webp`}
+                                      alt={artifact}
+                                      width={20}
+                                      height={20}
+                                      className="rounded md:w-6 md:h-6"
+                                    />
+                                    {count > 1 && (
+                                      <span className="text-xs text-slate-400">
+                                        x{count}
+                                      </span>
+                                    )}
+                                  </div>
+                                ))}
+                            </div>
+                          )}
+                      </div>
                     </div>
+                    <span className="text-base md:text-2xl font-bold text-slate-100 whitespace-nowrap pt-1">
+                      {item.level}
+                    </span>
                   </div>
-                  <span className="text-base md:text-2xl font-bold text-slate-100 whitespace-nowrap pt-1">
-                    {item.level}
-                  </span>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
