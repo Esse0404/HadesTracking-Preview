@@ -107,26 +107,55 @@ export async function POST(request: Request) {
 
     const supabase = await createClient();
 
-    // Upsert battle (insert or update if exists)
-    const { data: battle, error } = await supabase
+    // First, try to find existing battle
+    let query = supabase
       .from("gvg_battles")
-      .upsert(
-        {
+      .select("*")
+      .eq("field_id", field_id);
+
+    if (normalizedOurPlayerId) {
+      query = query.eq("our_player_id", normalizedOurPlayerId).is("opponent_index", null);
+    } else if (normalizedOpponentIndex !== null) {
+      query = query.is("our_player_id", null).eq("opponent_index", normalizedOpponentIndex);
+    }
+
+    const { data: existingBattles } = await query;
+
+    let battle;
+    if (existingBattles && existingBattles.length > 0) {
+      // Update existing battle
+      const { data: updatedBattle, error: updateError } = await supabase
+        .from("gvg_battles")
+        .update({
+          stars,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", existingBattles[0].id)
+        .select()
+        .single();
+
+      if (updateError) {
+        throw updateError;
+      }
+      battle = updatedBattle;
+    } else {
+      // Insert new battle
+      const { data: newBattle, error: insertError } = await supabase
+        .from("gvg_battles")
+        .insert({
           field_id,
           our_player_id: normalizedOurPlayerId,
           opponent_index: normalizedOpponentIndex,
           stars,
           updated_at: new Date().toISOString(),
-        },
-        {
-          onConflict: "field_id,our_player_id,opponent_index",
-        }
-      )
-      .select()
-      .single();
+        })
+        .select()
+        .single();
 
-    if (error) {
-      throw error;
+      if (insertError) {
+        throw insertError;
+      }
+      battle = newBattle;
     }
 
     return NextResponse.json({ success: true, battle });

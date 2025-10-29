@@ -126,14 +126,14 @@ export default function GvgEventDetailPage({
     const battle = battles.find(
       (b) => b.field_id === fieldId && b.our_player_id === playerId
     );
-    return battle?.stars || 0;
+    return battle?.stars ?? 0;
   };
 
   const getOpponentStars = (fieldId: string, opponentIndex: number): number => {
     const battle = battles.find(
       (b) => b.field_id === fieldId && b.opponent_index === opponentIndex
     );
-    return battle?.stars || 0;
+    return battle?.stars ?? 0;
   };
 
   const calculateFieldStars = (field: Field) => {
@@ -191,16 +191,26 @@ export default function GvgEventDetailPage({
 
       const data = await response.json();
 
-      if (response.ok) {
-        // Reload battles
-        const fieldIds = fields.map((f) => f.id);
-        const battlesResponse = await fetch(
-          `/api/gvg-battles?field_ids=${fieldIds.join(",")}`
-        );
-        const battlesData = await battlesResponse.json();
-        if (battlesData.battles) {
-          setBattles(battlesData.battles);
-        }
+      if (response.ok && data.battle) {
+        // Update battles state immediately with the returned battle data
+        setBattles((prevBattles) => {
+          // Remove any existing battle for this field_id + player combination
+          const filtered = prevBattles.filter((b) => {
+            if (playerId) {
+              // For our players
+              return !(b.field_id === fieldId && b.our_player_id === playerId);
+            } else if (opponentIndex !== null) {
+              // For opponents
+              return !(
+                b.field_id === fieldId && b.opponent_index === opponentIndex
+              );
+            }
+            return true;
+          });
+
+          // Add the updated battle
+          return [...filtered, data.battle];
+        });
       } else {
         alert(data.error || "Error saving stars");
       }
@@ -345,6 +355,7 @@ export default function GvgEventDetailPage({
                           return null;
                         })()}
                       </div>
+                      pnpm
                     </div>
                     <div className="flex items-center gap-4 flex-wrap">
                       <div>
@@ -526,7 +537,10 @@ export default function GvgEventDetailPage({
                                   <select
                                     value={stars}
                                     onChange={(e) => {
-                                      if (!isSaving) {
+                                      if (
+                                        !isSaving &&
+                                        event.status === "active"
+                                      ) {
                                         saveStars(
                                           field.id,
                                           playerId,
@@ -535,7 +549,9 @@ export default function GvgEventDetailPage({
                                         );
                                       }
                                     }}
-                                    disabled={isSaving}
+                                    disabled={
+                                      isSaving || event.status !== "active"
+                                    }
                                     className="flex-1 px-3 py-2 rounded-lg border border-slate-600 bg-slate-700/50 text-slate-100 focus:outline-none focus:ring-2 focus:ring-green-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                                   >
                                     <option value={0}>0 Stars</option>
@@ -577,7 +593,10 @@ export default function GvgEventDetailPage({
                                     <select
                                       value={stars}
                                       onChange={(e) => {
-                                        if (!isSaving) {
+                                        if (
+                                          !isSaving &&
+                                          event.status === "active"
+                                        ) {
                                           saveStars(
                                             field.id,
                                             null,
@@ -586,7 +605,9 @@ export default function GvgEventDetailPage({
                                           );
                                         }
                                       }}
-                                      disabled={isSaving}
+                                      disabled={
+                                        isSaving || event.status !== "active"
+                                      }
                                       className="flex-1 px-3 py-2 rounded-lg border border-slate-600 bg-slate-700/50 text-slate-100 focus:outline-none focus:ring-2 focus:ring-red-500/50 disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                       <option value={0}>0 Stars</option>
