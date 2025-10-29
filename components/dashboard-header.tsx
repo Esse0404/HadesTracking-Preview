@@ -81,6 +81,25 @@ export function DashboardHeader() {
             <span className="font-medium">Mimic Events</span>
           </Link>
 
+          {/* GVG (Guild War) */}
+          <Link
+            href="/gvg"
+            className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors hover:bg-slate-800 cursor-pointer ${
+              pathname?.startsWith("/gvg")
+                ? "bg-slate-800 text-red-100"
+                : "text-slate-400"
+            }`}
+          >
+            <Image
+              src="/assetsoul/gvg/portal.webp"
+              alt="GVG"
+              width={20}
+              height={20}
+              className="rounded"
+            />
+            <span className="font-medium">GVG</span>
+          </Link>
+
           {/* Monthly Progress */}
           <Link
             href="/monthly-progress"
@@ -359,6 +378,25 @@ export function DashboardHeader() {
                   className="rounded"
                 />
                 <span>Mimic Events</span>
+              </Link>
+
+              <Link
+                href="/gvg"
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`flex items-center gap-2 px-4 py-3 rounded-lg transition-colors ${
+                  pathname?.startsWith("/gvg")
+                    ? "bg-slate-800 text-red-100"
+                    : "text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                }`}
+              >
+                <Image
+                  src="/assetsoul/gvg/portal.webp"
+                  alt="GVG"
+                  width={20}
+                  height={20}
+                  className="rounded"
+                />
+                <span>GVG</span>
               </Link>
 
               <Link

@@ -11,23 +11,11 @@ import {
   TrendingDown,
   Minus,
   Edit2,
-  Trash2,
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import BackgroundImage from "next/image";
 import { UpdateDayScoresDialog } from "@/components/update-day-scores-dialog";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 
 interface Event {
   id: string;
@@ -77,8 +65,6 @@ export default function MimicEventDetailPage({
   const [editValue, setEditValue] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number>(1);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -225,25 +211,6 @@ export default function MimicEventDetailPage({
     setEditValue(numeric.toLocaleString("de-DE"));
   };
 
-  const handleDeleteEvent = async () => {
-    try {
-      setIsDeleting(true);
-      const response = await fetch(`/api/mimic-events?id=${event?.id}`, {
-        method: "DELETE",
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to delete event");
-      }
-
-      // Redirect to events page after successful deletion
-      router.push("/mimic-events");
-    } catch (error) {
-      console.error("Error deleting event:", error);
-      setIsDeleting(false);
-    }
-  };
-
   // Memoize player data to avoid recalculating on every render
   const playerDataMap = useMemo(() => {
     if (!event) return new Map();
@@ -372,45 +339,6 @@ export default function MimicEventDetailPage({
                   {new Date(event.date_end).toLocaleDateString()}
                 </p>
               </div>
-
-              {/* Delete Button */}
-              <AlertDialog
-                open={deleteDialogOpen}
-                onOpenChange={setDeleteDialogOpen}
-              >
-                <AlertDialogTrigger asChild>
-                  <Button
-                    variant="destructive"
-                    className="cursor-pointer"
-                    size="sm"
-                  >
-                    <Trash2 className="mr-2 h-4 w-4" />
-                    Delete Event
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      This action cannot be undone. This will permanently delete
-                      this event and all associated tracking scores from the
-                      database.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel disabled={isDeleting}>
-                      Cancel
-                    </AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleDeleteEvent}
-                      disabled={isDeleting}
-                      className="bg-slate-600 hover:bg-slate-700"
-                    >
-                      {isDeleting ? "Deleting..." : "Delete"}
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
             </div>
 
             {/* Top 10 Totals Sum */}
