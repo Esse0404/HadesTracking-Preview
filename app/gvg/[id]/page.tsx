@@ -11,7 +11,11 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import BackgroundImage from "next/image";
-import { getFieldImage, getFieldDisplayName, capitalizeTeamName } from "@/lib/gvg-field-names";
+import {
+  getFieldImage,
+  getFieldDisplayName,
+  capitalizeTeamName,
+} from "@/lib/gvg-field-names";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -291,11 +295,56 @@ export default function GvgEventDetailPage({
                   <div className="flex flex-col gap-2 flex-wrap">
                     {/* Team names */}
                     <div className="text-center sm:text-left">
-                      <CardTitle className="text-2xl sm:text-3xl text-slate-100 font-bold">
-                        {event.opponent_team_name 
-                          ? `Hades vs ${capitalizeTeamName(event.opponent_team_name)}`
-                          : `Guild War - ${new Date(event.date).toLocaleDateString()}`}
-                      </CardTitle>
+                      <div className="flex flex-col sm:flex-row items-center sm:items-baseline gap-3 sm:gap-4">
+                        <CardTitle className="text-2xl sm:text-3xl text-slate-100 font-bold">
+                          {event.opponent_team_name ? (
+                            <>
+                              <span className="text-red-400">Hades</span> vs{" "}
+                              {capitalizeTeamName(event.opponent_team_name)}
+                            </>
+                          ) : (
+                            `Guild War - ${new Date(
+                              event.date
+                            ).toLocaleDateString()}`
+                          )}
+                        </CardTitle>
+                        {(() => {
+                          let ourWins = 0;
+                          let opponentWins = 0;
+                          fields.forEach((field) => {
+                            const winner = getFieldWinner(field);
+                            if (winner === "our") ourWins++;
+                            else if (winner === "opponent") opponentWins++;
+                          });
+                          if (ourWins > 0 || opponentWins > 0) {
+                            const overallWinner =
+                              ourWins >= 3
+                                ? "VICTORY"
+                                : opponentWins >= 3
+                                ? "DEFEAT"
+                                : "DRAW";
+                            return (
+                              <div className="flex items-center gap-3">
+                                <span className="text-2xl sm:text-3xl font-bold text-slate-100">
+                                  {ourWins}-{opponentWins}
+                                </span>
+                                {overallWinner && overallWinner !== "DRAW" && (
+                                  <span
+                                    className={`px-3 py-1 text-sm font-bold rounded ${
+                                      overallWinner === "VICTORY"
+                                        ? "bg-green-500/20 text-green-400"
+                                        : "bg-red-500/20 text-red-400"
+                                    }`}
+                                  >
+                                    {overallWinner}
+                                  </span>
+                                )}
+                              </div>
+                            );
+                          }
+                          return null;
+                        })()}
+                      </div>
                     </div>
                     <div className="flex items-center gap-4 flex-wrap">
                       <div>
@@ -312,19 +361,7 @@ export default function GvgEventDetailPage({
                           </span>
                         </p>
                       </div>
-                      {gvgWinner && (
-                        <div
-                          className={`px-3 py-1.5 rounded-lg ${
-                            gvgWinner === "our"
-                              ? "bg-green-500/20 text-green-400"
-                              : "bg-red-500/20 text-red-400"
-                          }`}
-                        >
-                          <p className="font-bold text-sm">
-                            {gvgWinner === "our" ? "🏆 VICTORY" : "❌ DEFEAT"}
-                          </p>
-                        </div>
-                      )}
+                      {/* Removed lower victory/defeat badge; shown next to title */}
                     </div>
                   </div>
                   {event.status === "active" && (
@@ -465,7 +502,7 @@ export default function GvgEventDetailPage({
                     </CardHeader>
                     <CardContent className="space-y-4">
                       {/* Players with dropdown stars - 2 columns */}
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {/* Our Players - Left Column */}
                         <div className="space-y-3">
                           {field.our_player_ids.map((playerId, playerIndex) => {
@@ -473,12 +510,12 @@ export default function GvgEventDetailPage({
                             return (
                               <div
                                 key={`our-${playerIndex}`}
-                                className="flex items-center gap-3 p-3 rounded-lg border border-slate-700/50 bg-slate-800/30"
+                                className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 rounded-lg border border-slate-700/50 bg-slate-800/30"
                               >
-                                <span className="font-semibold text-slate-200 text-sm flex-shrink-0 min-w-[100px]">
+                                <span className="font-semibold text-slate-200 text-sm flex-shrink-0 sm:min-w-[100px] w-full sm:w-auto">
                                   {getMemberName(playerId)}
                                 </span>
-                                <div className="flex items-center gap-2 flex-1">
+                                <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
                                   <Image
                                     src="/assetsoul/gvg/star.webp"
                                     alt="Star"
@@ -524,12 +561,12 @@ export default function GvgEventDetailPage({
                               return (
                                 <div
                                   key={`opponent-${opponentIndex}`}
-                                  className="flex items-center gap-3 p-3 rounded-lg border border-slate-700/50 bg-slate-800/30"
+                                  className="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 p-3 rounded-lg border border-slate-700/50 bg-slate-800/30"
                                 >
-                                  <span className="font-semibold text-slate-200 text-sm flex-shrink-0 min-w-[100px]">
+                                  <span className="font-semibold text-slate-200 text-sm flex-shrink-0 sm:min-w-[100px] w-full sm:w-auto">
                                     {opponentName}
                                   </span>
-                                  <div className="flex items-center gap-2 flex-1">
+                                  <div className="flex items-center gap-2 flex-1 w-full sm:w-auto">
                                     <Image
                                       src="/assetsoul/gvg/star.webp"
                                       alt="Star"

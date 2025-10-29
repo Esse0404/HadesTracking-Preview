@@ -106,7 +106,6 @@ export default async function GvgPage() {
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString("en-US", {
-      weekday: "long",
       year: "numeric",
       month: "long",
       day: "numeric",
@@ -347,23 +346,17 @@ export default async function GvgPage() {
                       >
                         <Link href={`/gvg/${event.id}`}>
                           <CardHeader>
-                            <div className="flex items-center justify-between">
-                              <CardTitle className="text-xl text-slate-100">
-                                {formatDate(event.date)}
-                              </CardTitle>
-                              {getStatusBadge(event.status)}
-                            </div>
-                            <CardDescription className="text-slate-400">
-                              <Calendar className="inline h-4 w-4 mr-1" />
-                              War Event
-                            </CardDescription>
+                            <CardTitle className="text-xl text-slate-100 text-center">
+                              {formatDate(event.date)}
+                            </CardTitle>
+                            <div className="border-t border-slate-700/50 mt-3"></div>
                           </CardHeader>
                           <CardContent>
                             {/* Team names */}
                             {event.opponent_team_name && (
-                              <div className="text-center mb-3">
+                              <div className="text-center mt-4 mb-3">
                                 <div className="text-lg font-bold text-slate-100">
-                                  Hades vs{" "}
+                                  <span className="text-red-400">Hades</span> vs{" "}
                                   {capitalizeTeamName(event.opponent_team_name)}
                                 </div>
                               </div>
