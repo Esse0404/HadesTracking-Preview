@@ -42,12 +42,6 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { field_id, our_player_id, opponent_index, stars } = body;
 
-    console.log("[GVG] Received battle data:", {
-      field_id,
-      our_player_id,
-      opponent_index,
-      stars,
-    });
 
     if (field_id === undefined || stars === undefined) {
       return NextResponse.json(
@@ -69,10 +63,6 @@ export async function POST(request: Request) {
         ? opponent_index
         : null;
 
-    console.log("[GVG] Normalized values:", {
-      normalizedOurPlayerId,
-      normalizedOpponentIndex,
-    });
 
     // Either our_player_id OR opponent_index must be set, but not both
     if (!normalizedOurPlayerId && normalizedOpponentIndex === null) {
@@ -108,29 +98,54 @@ export async function POST(request: Request) {
     const supabase = await createClient();
 
     // First, try to find existing battle
-    let query = supabase
-      .from("gvg_battles")
-      .select("*")
-      .eq("field_id", field_id);
-
+    // Need to handle null values properly - use OR conditions
+    let query;
     if (normalizedOurPlayerId) {
-      query = query.eq("our_player_id", normalizedOurPlayerId).is("opponent_index", null);
+      // For our players: field_id matches AND our_player_id matches AND opponent_index IS NULL
+      query = supabase
+        .from("gvg_battles")
+        .select("*")
+        .eq("field_id", field_id)
+        .eq("our_player_id", normalizedOurPlayerId)
+        .is("opponent_index", null);
     } else if (normalizedOpponentIndex !== null) {
-      query = query.is("our_player_id", null).eq("opponent_index", normalizedOpponentIndex);
+      // For opponents: field_id matches AND our_player_id IS NULL AND opponent_index matches
+      query = supabase
+        .from("gvg_battles")
+        .select("*")
+        .eq("field_id", field_id)
+        .is("our_player_id", null)
+        .eq("opponent_index", normalizedOpponentIndex);
+    } else {
+      throw new Error("Either our_player_id or opponent_index must be provided");
     }
 
-    const { data: existingBattles } = await query;
+    const { data: existingBattles, error: queryError } = await query;
+
+    if (queryError) {
+      throw queryError;
+    }
 
     let battle;
     if (existingBattles && existingBattles.length > 0) {
-      // Update existing battle
+      // If multiple battles exist (shouldn't happen, but handle it), delete duplicates and keep the first one
+      if (existingBattles.length > 1) {
+        const idsToDelete = existingBattles.slice(1).map((b) => b.id);
+        await supabase
+          .from("gvg_battles")
+          .delete()
+          .in("id", idsToDelete);
+      }
+
+      // Update existing battle (should only be one now)
+      const existingBattle = existingBattles[0];
       const { data: updatedBattle, error: updateError } = await supabase
         .from("gvg_battles")
         .update({
           stars,
           updated_at: new Date().toISOString(),
         })
-        .eq("id", existingBattles[0].id)
+        .eq("id", existingBattle.id)
         .select()
         .single();
 
@@ -139,7 +154,7 @@ export async function POST(request: Request) {
       }
       battle = updatedBattle;
     } else {
-      // Insert new battle
+      // Insert new battle only if none exists
       const { data: newBattle, error: insertError } = await supabase
         .from("gvg_battles")
         .insert({

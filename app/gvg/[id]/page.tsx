@@ -47,6 +47,7 @@ interface Battle {
   our_player_id?: string | null;
   opponent_index?: number | null;
   stars: number;
+  updated_at?: string | null;
 }
 
 interface Member {
@@ -138,12 +139,73 @@ export default function GvgEventDetailPage({
 
   const calculateFieldStars = (field: Field) => {
     const fieldBattles = battles.filter((b) => b.field_id === field.id);
-    const ourTotal = fieldBattles
-      .filter((b) => b.our_player_id !== null)
-      .reduce((sum, b) => sum + b.stars, 0);
-    const opponentTotal = fieldBattles
-      .filter((b) => b.opponent_index !== null)
-      .reduce((sum, b) => sum + b.stars, 0);
+
+    // Group by player_id (for our players) or opponent_index (for opponents)
+    // and take only the most recent one for each (by updated_at or just take one if duplicates exist)
+    const ourBattlesByPlayer = new Map<string, (typeof battles)[0]>();
+    const opponentBattlesByIndex = new Map<number, (typeof battles)[0]>();
+
+    fieldBattles.forEach((battle) => {
+      if (battle.our_player_id !== null && battle.our_player_id !== undefined) {
+        // For our players: keep only one battle per player (the most recent)
+        const existing = ourBattlesByPlayer.get(battle.our_player_id);
+        if (!existing) {
+          ourBattlesByPlayer.set(battle.our_player_id, battle);
+        } else if (
+          battle.updated_at &&
+          existing.updated_at &&
+          new Date(battle.updated_at) > new Date(existing.updated_at)
+        ) {
+          ourBattlesByPlayer.set(battle.our_player_id, battle);
+        } else if (
+          battle.id &&
+          existing.id &&
+          !battle.updated_at &&
+          !existing.updated_at
+        ) {
+          // If no updated_at, use id as tiebreaker (higher id = more recent)
+          if (battle.id > existing.id) {
+            ourBattlesByPlayer.set(battle.our_player_id, battle);
+          }
+        }
+      }
+      if (
+        battle.opponent_index !== null &&
+        battle.opponent_index !== undefined
+      ) {
+        // For opponents: keep only one battle per opponent index (the most recent)
+        const existing = opponentBattlesByIndex.get(battle.opponent_index);
+        if (!existing) {
+          opponentBattlesByIndex.set(battle.opponent_index, battle);
+        } else if (
+          battle.updated_at &&
+          existing.updated_at &&
+          new Date(battle.updated_at) > new Date(existing.updated_at)
+        ) {
+          opponentBattlesByIndex.set(battle.opponent_index, battle);
+        } else if (
+          battle.id &&
+          existing.id &&
+          !battle.updated_at &&
+          !existing.updated_at
+        ) {
+          // If no updated_at, use id as tiebreaker (higher id = more recent)
+          if (battle.id > existing.id) {
+            opponentBattlesByIndex.set(battle.opponent_index, battle);
+          }
+        }
+      }
+    });
+
+    const ourTotal = Array.from(ourBattlesByPlayer.values()).reduce(
+      (sum, b) => sum + (b.stars || 0),
+      0
+    );
+    const opponentTotal = Array.from(opponentBattlesByIndex.values()).reduce(
+      (sum, b) => sum + (b.stars || 0),
+      0
+    );
+
     return { our: ourTotal, opponent: opponentTotal };
   };
 
