@@ -71,7 +71,7 @@ export default function HomePage() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full flex flex-col items-center justify-center md:justify-start md:pt-96 min-h-screen">
+      <div className="relative z-10 w-full flex flex-col items-center justify-start md:justify-start md:pt-72 pt-20 min-h-screen">
         {!isAuthenticated ? (
           <>
             {!showPassword ? (
@@ -121,47 +121,110 @@ export default function HomePage() {
           </>
         ) : (
           // Authenticated - Show navigation buttons
-          <div className="transition-all duration-500 ease-in-out animate-in fade-in">
+          <div className="transition-all duration-500 ease-in-out animate-in fade-in w-full">
             <div className="flex items-center justify-center">
-              <div className="grid md:grid-cols-2 gap-6 max-w-2xl">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-4 max-w-7xl w-full px-4 auto-rows-max">
                 <Button
-                  onClick={() => router.push("/dashboard")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-6"
+                  onClick={() => router.push("/rankings")}
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
                 >
-                  <div className="w-full text-center">
+                  <div className="w-full text-center overflow-hidden">
                     <Image
-                      src="/assetsoul/icon/noah.webp"
-                      alt="Noah"
-                      width={40}
-                      height={40}
-                      className="rounded mx-auto mb-3"
+                      src="/assetsoul/icon/ranking.webp"
+                      alt="Rankings"
+                      width={32}
+                      height={32}
+                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
                     />
-                    <h2 className="text-xl font-bold text-slate-100 mb-2">
-                      Guild Members
+                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
+                      Rankings
                     </h2>
-                    <p className="text-sm text-slate-300">
-                      View and manage guild member progress
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Compare rankings across all game modes
                     </p>
                   </div>
                 </Button>
 
                 <Button
-                  onClick={() => router.push("/rankings")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-6"
+                  onClick={() => router.push("/mimic-events")}
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
                 >
-                  <div className="w-full text-center">
+                  <div className="w-full text-center overflow-hidden">
                     <Image
-                      src="/assetsoul/icon/ranking.webp"
-                      alt="Rankings"
-                      width={40}
-                      height={40}
-                      className="rounded mx-auto mb-3"
+                      src="/assetsoul/red.webp"
+                      alt="Mimic Events"
+                      width={32}
+                      height={32}
+                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
                     />
-                    <h2 className="text-xl font-bold text-slate-100 mb-2">
-                      Rankings
+                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
+                      Mimic Events
                     </h2>
-                    <p className="text-sm text-slate-300">
-                      Compare rankings across all game modes
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Track monthly mimic events
+                    </p>
+                  </div>
+                </Button>
+
+                <Button
+                  onClick={() => router.push("/gvg")}
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
+                >
+                  <div className="w-full text-center overflow-hidden">
+                    <Image
+                      src="/assetsoul/icon/gvg.webp"
+                      alt="GVG"
+                      width={32}
+                      height={32}
+                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                    />
+                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
+                      Guild War (GVG)
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Track guild battles and victories
+                    </p>
+                  </div>
+                </Button>
+
+                <Button
+                  onClick={() => router.push("/monthly-progress")}
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 order-4 md:order-4"
+                >
+                  <div className="w-full text-center overflow-hidden">
+                    <Image
+                      src="/assetsoul/journey.webp"
+                      alt="Monthly Progress"
+                      width={32}
+                      height={32}
+                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                    />
+                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
+                      Monthly Progress
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      View monthly progress tracking
+                    </p>
+                  </div>
+                </Button>
+
+                <Button
+                  onClick={() => router.push("/dashboard")}
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 col-span-2 md:col-span-1 order-last md:order-first"
+                >
+                  <div className="w-full text-center overflow-hidden">
+                    <Image
+                      src="/assetsoul/icon/noah.webp"
+                      alt="Noah"
+                      width={32}
+                      height={32}
+                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                    />
+                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
+                      Guild Members
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      View and manage guild member progress
                     </p>
                   </div>
                 </Button>
