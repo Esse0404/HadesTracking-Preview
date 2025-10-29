@@ -99,7 +99,7 @@ export function MemberCard({ member }: { member: Member }) {
               </CardTitle>
               {member.power !== undefined && (
                 <span className="text-sm text-slate-400">
-                  GVG Power: {member.power.toLocaleString()}
+                  GVG Power: {member.power.toLocaleString('en-US')}
                 </span>
               )}
             </div>

@@ -11,7 +11,7 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import BackgroundImage from "next/image";
-import { getFieldImage, getFieldDisplayName } from "@/lib/gvg-field-names";
+import { getFieldImage, getFieldDisplayName, capitalizeTeamName } from "@/lib/gvg-field-names";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -27,6 +27,7 @@ interface GvgEvent {
   id: string;
   date: string;
   status: string;
+  opponent_team_name?: string | null;
 }
 
 interface Field {
@@ -287,31 +288,44 @@ export default function GvgEventDetailPage({
             <Card className="border-red-500/30 bg-slate-900/50 backdrop-blur mb-6">
               <CardHeader>
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                  <div className="flex items-center gap-4 flex-wrap">
-                    <div>
-                      <CardTitle className="text-xl sm:text-2xl text-slate-100">
-                        Guild War - {new Date(event.date).toLocaleDateString()}
+                  <div className="flex flex-col gap-2 flex-wrap">
+                    {/* Team names */}
+                    <div className="text-center sm:text-left">
+                      <CardTitle className="text-2xl sm:text-3xl text-slate-100 font-bold">
+                        {event.opponent_team_name 
+                          ? `Hades vs ${capitalizeTeamName(event.opponent_team_name)}`
+                          : `Guild War - ${new Date(event.date).toLocaleDateString()}`}
                       </CardTitle>
-                      <p className="text-slate-400 mt-1 text-sm">
-                        Status:{" "}
-                        <span className="capitalize text-slate-300">
-                          {event.status}
-                        </span>
-                      </p>
                     </div>
-                    {gvgWinner && (
-                      <div
-                        className={`px-3 py-1.5 rounded-lg ${
-                          gvgWinner === "our"
-                            ? "bg-green-500/20 text-green-400"
-                            : "bg-red-500/20 text-red-400"
-                        }`}
-                      >
-                        <p className="font-bold text-sm">
-                          {gvgWinner === "our" ? "🏆 VICTORY" : "❌ DEFEAT"}
+                    <div className="flex items-center gap-4 flex-wrap">
+                      <div>
+                        <p className="text-slate-400 text-sm">
+                          Date:{" "}
+                          <span className="text-slate-300">
+                            {new Date(event.date).toLocaleDateString()}
+                          </span>
+                        </p>
+                        <p className="text-slate-400 mt-1 text-sm">
+                          Status:{" "}
+                          <span className="capitalize text-slate-300">
+                            {event.status}
+                          </span>
                         </p>
                       </div>
-                    )}
+                      {gvgWinner && (
+                        <div
+                          className={`px-3 py-1.5 rounded-lg ${
+                            gvgWinner === "our"
+                              ? "bg-green-500/20 text-green-400"
+                              : "bg-red-500/20 text-red-400"
+                          }`}
+                        >
+                          <p className="font-bold text-sm">
+                            {gvgWinner === "our" ? "🏆 VICTORY" : "❌ DEFEAT"}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   {event.status === "active" && (
                     <>

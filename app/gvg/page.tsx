@@ -12,12 +12,14 @@ import {
 } from "@/components/ui/card";
 import Image from "next/image";
 import BackgroundImage from "next/image";
+import { capitalizeTeamName } from "@/lib/gvg-field-names";
 
 interface GvgEvent {
   id: string;
   date: string;
   status: "upcoming" | "active" | "completed";
   created_at: string;
+  opponent_team_name?: string | null;
 }
 
 export default async function GvgPage() {
@@ -184,6 +186,18 @@ export default async function GvgPage() {
     }
   }
 
+  // Aggregate overall results across completed events
+  const totals = { wins: 0, losses: 0, draws: 0 } as const;
+  const resultsTotals = (eventsWithResults || []).reduce(
+    (acc: { wins: number; losses: number; draws: number }, ev: any) => {
+      if (ev?.result?.overallResult === "WIN") acc.wins += 1;
+      else if (ev?.result?.overallResult === "LOST") acc.losses += 1;
+      else if (ev?.result?.overallResult === "DRAW") acc.draws += 1;
+      return acc;
+    },
+    { wins: 0, losses: 0, draws: 0 }
+  );
+
   // Get member names
   const { data: members } = await supabase
     .from("guild_members")
@@ -202,6 +216,35 @@ export default async function GvgPage() {
     })
     .sort((a, b) => b.totalStars - a.totalStars)
     .slice(0, 10); // Top 10
+
+  // Aggregate opponent stats (wins/losses/draws per opponent)
+  type OpponentStats = { wins: number; losses: number; draws: number };
+  const opponentToStats = new Map<string, OpponentStats>();
+
+  for (const ev of eventsWithResults || []) {
+    const name: string | null = ev?.opponent_team_name || null;
+    const res: string | null = ev?.result?.overallResult || null;
+    if (!name || !res) continue;
+
+    const key = name; // already lowercase in DB
+    const current = opponentToStats.get(key) || {
+      wins: 0,
+      losses: 0,
+      draws: 0,
+    };
+    if (res === "WIN") current.wins += 1;
+    else if (res === "LOST") current.losses += 1;
+    else if (res === "DRAW") current.draws += 1;
+    opponentToStats.set(key, current);
+  }
+
+  const opponentsMostWins = Array.from(opponentToStats.entries())
+    .sort((a, b) => b[1].wins - a[1].wins)
+    .slice(0, 3);
+
+  const opponentsMostLosses = Array.from(opponentToStats.entries())
+    .sort((a, b) => b[1].losses - a[1].losses)
+    .slice(0, 3);
 
   return (
     <div className="min-h-screen relative">
@@ -224,8 +267,8 @@ export default async function GvgPage() {
 
         <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
           <div className="max-w-[1400px] mx-auto">
-            <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
+            <div className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+              <div className="flex items-center gap-3 flex-wrap">
                 <Image
                   src="/assetsoul/gvg/portal.webp"
                   alt="GVG Portal"
@@ -233,21 +276,63 @@ export default async function GvgPage() {
                   height={48}
                   className="rounded-lg"
                 />
-                <div>
-                  <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
-                    Guild War (GVG)
-                  </h1>
-                  <p className="mt-2 text-slate-300">
-                    Track guild battles and victories
-                  </p>
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div>
+                    <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
+                      Guild War (GVG)
+                    </h1>
+                    <p className="mt-1 text-slate-300">
+                      Track guild battles and victories
+                    </p>
+                  </div>
+                  <Link href="/gvg/create">
+                    <Button className="bg-slate-600 hover:bg-slate-700 cursor-pointer w-full md:w-auto">
+                      <Plus className="mr-2 h-4 w-4" />
+                      Create New War
+                    </Button>
+                  </Link>
                 </div>
               </div>
-              <Link href="/gvg/create">
-                <Button className="bg-orange-600 hover:bg-orange-700 cursor-pointer w-full md:w-auto">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create New War
-                </Button>
-              </Link>
+            </div>
+
+            {/* Summary stats: Wins / Losses / Draws */}
+            <div className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <Card className="border-green-500/30 bg-slate-900/50 backdrop-blur">
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-slate-400">Wins</p>
+                      <p className="text-2xl font-bold text-green-400">
+                        {resultsTotals.wins}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="border-red-500/30 bg-slate-900/50 backdrop-blur">
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-slate-400">Losses</p>
+                      <p className="text-2xl font-bold text-red-400">
+                        {resultsTotals.losses}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              <Card className="border-slate-500/30 bg-slate-900/50 backdrop-blur">
+                <CardContent className="py-4">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <p className="text-sm text-slate-400">Draws</p>
+                      <p className="text-2xl font-bold text-slate-200">
+                        {resultsTotals.draws}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_350px]">
@@ -274,9 +359,19 @@ export default async function GvgPage() {
                             </CardDescription>
                           </CardHeader>
                           <CardContent>
+                            {/* Team names */}
+                            {event.opponent_team_name && (
+                              <div className="text-center mb-3">
+                                <div className="text-lg font-bold text-slate-100">
+                                  Hades vs{" "}
+                                  {capitalizeTeamName(event.opponent_team_name)}
+                                </div>
+                              </div>
+                            )}
+
                             {event.result ? (
                               // Completed event - show results
-                              <div className="flex flex-col items-center justify-center py-4 gap-2">
+                              <div className="flex flex-col items-center justify-center py-2 gap-2">
                                 <div className="text-3xl font-bold text-slate-100">
                                   {event.result.ourWins}-
                                   {event.result.opponentWins}
@@ -294,13 +389,10 @@ export default async function GvgPage() {
                                 </div>
                               </div>
                             ) : event.status === "active" ? (
-                              // Active event - show "Ongoing"
-                              <div className="flex flex-col items-center justify-center py-4 gap-2">
-                                <div className="text-2xl font-bold text-green-400">
-                                  ONGOING
-                                </div>
-                                <div className="text-sm text-slate-400">
-                                  Battle in progress
+                              // Active event - show "in battle"
+                              <div className="flex flex-col items-center justify-center py-2 gap-2">
+                                <div className="text-lg font-bold text-green-400">
+                                  IN BATTLE
                                 </div>
                               </div>
                             ) : (
@@ -331,9 +423,74 @@ export default async function GvgPage() {
                 )}
               </div>
 
-              {/* Player Rankings Sidebar */}
+              {/* Sidebar: Head-to-Head first, then Player Rankings */}
               <div className="lg:sticky lg:top-24 lg:h-fit">
-                <Card className="border-yellow-500/30 bg-slate-900/50 backdrop-blur">
+                {/* Head-to-Head (Most Wins / Losses) */}
+                <Card className="border-blue-500/30 bg-slate-900/50 backdrop-blur">
+                  <CardHeader>
+                    <CardTitle className="text-xl text-slate-100">
+                      Head-to-Head (Most Wins / Losses)
+                    </CardTitle>
+                    <CardDescription className="text-slate-400">
+                      Teams Hades beat most and lost to most
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    {/* Most Wins vs Opponents */}
+                    <div className="mb-4">
+                      <p className="text-sm font-semibold text-green-400 mb-2">
+                        Most Wins
+                      </p>
+                      {opponentsMostWins.length > 0 ? (
+                        <div className="space-y-2">
+                          {opponentsMostWins.map(([name, stats]) => (
+                            <div
+                              key={`w-${name}`}
+                              className="flex items-center justify-between p-2 rounded-lg bg-green-500/10 border border-green-500/20"
+                            >
+                              <span className="text-slate-200 truncate mr-3">
+                                {capitalizeTeamName(name)}
+                              </span>
+                              <span className="text-green-400 font-bold">
+                                {stats.wins}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-slate-500 text-sm">No data yet</p>
+                      )}
+                    </div>
+
+                    {/* Most Losses vs Opponents */}
+                    <div>
+                      <p className="text-sm font-semibold text-red-400 mb-2">
+                        Most Losses
+                      </p>
+                      {opponentsMostLosses.length > 0 ? (
+                        <div className="space-y-2">
+                          {opponentsMostLosses.map(([name, stats]) => (
+                            <div
+                              key={`l-${name}`}
+                              className="flex items-center justify-between p-2 rounded-lg bg-red-500/10 border border-red-500/20"
+                            >
+                              <span className="text-slate-200 truncate mr-3">
+                                {capitalizeTeamName(name)}
+                              </span>
+                              <span className="text-red-400 font-bold">
+                                {stats.losses}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-slate-500 text-sm">No data yet</p>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+
+                <Card className="mt-6 border-yellow-500/30 bg-slate-900/50 backdrop-blur">
                   <CardHeader>
                     <div className="flex items-center gap-2">
                       <Trophy className="h-5 w-5 text-yellow-400" />

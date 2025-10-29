@@ -49,11 +49,21 @@ export default async function DashboardPage() {
   console.log("[Dashboard] All progress:", allProgress);
 
   if (membersError) {
-    console.error("[Dashboard] Error fetching members:", membersError);
+    console.error("[Dashboard] Error fetching members:", {
+      message: membersError.message,
+      details: membersError.details,
+      hint: membersError.hint,
+      code: membersError.code,
+    });
   }
 
   if (progressError) {
-    console.error("[Dashboard] Error fetching progress:", progressError);
+    console.error("[Dashboard] Error fetching progress:", {
+      message: progressError.message,
+      details: progressError.details,
+      hint: progressError.hint,
+      code: progressError.code,
+    });
   }
 
   // Join progress to members in memory (no N+1 queries!)

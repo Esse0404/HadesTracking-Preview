@@ -44,11 +44,17 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { date, fields } = body;
+    const { date, fields, opponent_team_name } = body;
 
     if (!date) {
       return NextResponse.json({ error: "Date is required" }, { status: 400 });
     }
+
+    // opponent_team_name is optional for backward compatibility
+    // If not provided, we'll use null (can be updated later)
+    const normalizedOpponentName = opponent_team_name?.trim()
+      ? opponent_team_name.trim().toLowerCase()
+      : null;
 
     if (!fields || !Array.isArray(fields) || fields.length !== 5) {
       return NextResponse.json(
@@ -106,13 +112,34 @@ export async function POST(request: Request) {
 
     const supabase = await createClient();
 
+    // Check if an event already exists for this date
+    const { data: existingEvent } = await supabase
+      .from("gvg_events")
+      .select("id")
+      .eq("date", date)
+      .single();
+
+    if (existingEvent) {
+      return NextResponse.json(
+        { error: "A war already exists for this date. Only one war per day is allowed." },
+        { status: 400 }
+      );
+    }
+
     // Create event
+    const insertData: any = {
+      date,
+      status: "active",
+    };
+    
+    // Only add opponent_team_name if provided and column exists
+    if (normalizedOpponentName) {
+      insertData.opponent_team_name = normalizedOpponentName;
+    }
+    
     const { data: event, error: eventError } = await supabase
       .from("gvg_events")
-      .insert({
-        date,
-        status: "active",
-      })
+      .insert(insertData)
       .select()
       .single();
 

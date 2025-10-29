@@ -21,6 +21,7 @@ interface Member {
 export default function CreateGvgEventPage() {
   const router = useRouter();
   const [date, setDate] = useState("");
+  const [opponentTeamName, setOpponentTeamName] = useState("");
   const [members, setMembers] = useState<Member[]>([]);
   const [fields, setFields] = useState<
     Array<{
@@ -112,6 +113,9 @@ export default function CreateGvgEventPage() {
       return;
     }
 
+    // Opponent team name is optional (for backward compatibility)
+    // If not provided, it will be set to null
+
     // Validate all fields have 4 players
     for (let i = 0; i < fields.length; i++) {
       const field = fields[i];
@@ -148,6 +152,7 @@ export default function CreateGvgEventPage() {
         body: JSON.stringify({
           date,
           fields,
+          opponent_team_name: opponentTeamName,
         }),
       });
 
@@ -213,6 +218,20 @@ export default function CreateGvgEventPage() {
                       onChange={(e) => setDate(e.target.value)}
                       className="border-slate-600 bg-slate-800/50 text-slate-100 mt-2"
                       required
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="opponent-team-name" className="text-slate-300">
+                      Opponent Team Name
+                    </Label>
+                      <Input
+                      id="opponent-team-name"
+                      type="text"
+                      value={opponentTeamName}
+                      onChange={(e) => setOpponentTeamName(e.target.value)}
+                      className="border-slate-600 bg-slate-800/50 text-slate-100 mt-2"
+                      placeholder="Enter opponent team name (optional)..."
                     />
                   </div>
 

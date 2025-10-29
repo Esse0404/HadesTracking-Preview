@@ -60,20 +60,22 @@ export default async function MimicEventsPage() {
         <main className="ml-0 md:ml-64 pt-20 md:pt-8 px-4 py-8 transition-all">
           <div className="max-w-[1400px] mx-auto">
             <div className="mb-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div>
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
-                  Mimic Events
-                </h1>
-                <p className="mt-2 text-slate-300">
-                  Track monthly mimic events and daily scores
-                </p>
+              <div className="flex items-center gap-3 flex-wrap">
+                <div>
+                  <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
+                    Mimic Events
+                  </h1>
+                  <p className="mt-1 text-slate-300">
+                    Track monthly mimic events and daily scores
+                  </p>
+                </div>
+                <Link href="/mimic-events/create">
+                  <Button className="bg-slate-600 hover:bg-slate-700 cursor-pointer w-full md:w-auto">
+                    <Plus className="mr-2 h-4 w-4" />
+                    Create New Event
+                  </Button>
+                </Link>
               </div>
-              <Link href="/mimic-events/create">
-                <Button className="bg-slate-600 hover:bg-slate-700 cursor-pointer w-full md:w-auto">
-                  <Plus className="mr-2 h-4 w-4" />
-                  Create New Event
-                </Button>
-              </Link>
             </div>
 
             {events && events.length > 0 ? (
