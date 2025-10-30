@@ -15,6 +15,7 @@ export default function HomePage() {
   const [isLoading, setIsLoading] = useState(false);
   const [gvgRank, setGvgRank] = useState<number | null>(null);
   const [mimicRank, setMimicRank] = useState<number | null>(null);
+  const [ranksLoaded, setRanksLoaded] = useState(false);
   const router = useRouter();
 
   useEffect(() => {
@@ -43,6 +44,8 @@ export default function HomePage() {
       setMimicRank(typeof data.mimicRank === "number" ? data.mimicRank : null);
     } catch (error) {
       console.error("Error loading rank summary", error);
+    } finally {
+      setRanksLoaded(true);
     }
   };
 
@@ -288,7 +291,7 @@ export default function HomePage() {
               className="rounded sm:w-6 sm:h-6"
             />
             <span className="text-sm sm:text-lg font-bold">
-              Top {gvgRank ?? 50} GVG
+              Top {ranksLoaded ? gvgRank ?? 50 : "—"} GVG
             </span>
           </div>
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-slate-100 bg-orange-950 hover:bg-orange-900 border-2 border-orange-800 transition-all hover:scale-105 backdrop-blur px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-lg w-[160px] sm:w-auto h-12">
@@ -300,7 +303,7 @@ export default function HomePage() {
               className="rounded sm:w-6 sm:h-6"
             />
             <span className="text-sm sm:text-lg font-bold">
-              Top {mimicRank ?? 40} Mimic
+              Top {ranksLoaded ? mimicRank ?? 40 : "—"} Mimic
             </span>
           </div>
         </div>
