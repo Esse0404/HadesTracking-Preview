@@ -11,7 +11,14 @@ export function middleware(request: NextRequest) {
   }
 
   // Proteggi solo le route che richiedono autenticazione
-  const protectedPaths = ["/dashboard", "/rankings", "/mimic-events", "/api"];
+  const protectedPaths = [
+    "/dashboard",
+    "/rankings",
+    "/mimic-events",
+    "/gvg",
+    "/monthly-progress",
+    "/api",
+  ];
   const isProtectedPath = protectedPaths.some((path) =>
     request.nextUrl.pathname.startsWith(path)
   );
@@ -32,6 +39,8 @@ export const config = {
     "/dashboard/:path*",
     "/rankings/:path*",
     "/mimic-events/:path*",
+    "/gvg/:path*",
+    "/monthly-progress/:path*",
     "/api/members/:path*",
     "/api/progress/:path*",
     "/api/mimic-events/:path*",
