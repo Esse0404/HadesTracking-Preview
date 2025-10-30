@@ -994,7 +994,7 @@ function MonthlyProgressCard({
           </div>
         </CardHeader>
         <CardContent>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 items-start">
             <ProgressRow
               label="Journey"
               value={`${currentData?.journey_chapter || "-"}-${
@@ -1030,371 +1030,298 @@ function MonthlyProgressCard({
               )}
               hasPreviousData={prevMonthData?.ton_level !== undefined}
             />
-            <ProgressRow
-              label="GvG Power"
-              value={
-                currentData?.power ? currentData.power.toLocaleString() : "-"
-              }
-              improvement={getImprovement(
-                "power",
-                currentData?.power,
-                prevMonthData
-              )}
-              hasPreviousData={prevMonthData?.power !== undefined}
-            />
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
+            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 hover:bg-slate-800/30 transition-colors min-w-0">
               <span className="text-sm font-semibold text-slate-300">
-                Tombs
+                Power
+                <span className="text-sm font-bold text-slate-100 ml-1">
+                  {currentData?.power
+                    ? currentData.power.toLocaleString()
+                    : "-"}
+                </span>
               </span>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/elf.webp"
-                    alt="Elf"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.tomb_elf || 0}
-                  </span>
-                  {getImprovement(
-                    "tomb_elf",
-                    currentData?.tomb_elf,
-                    prevMonthData
-                  ) ? (
-                    <span className="text-xs text-green-400 font-bold flex items-center">
-                      <ArrowUpRight className="h-3 w-3" />
-                      {getImprovement(
-                        "tomb_elf",
-                        currentData?.tomb_elf,
-                        prevMonthData
-                      )}
-                    </span>
-                  ) : prevMonthData?.tomb_elf !== undefined ? (
-                    <span className="text-xs text-slate-500 font-bold">=</span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/human.webp"
-                    alt="Human"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.tomb_human || 0}
-                  </span>
-                  {getImprovement(
-                    "tomb_human",
-                    currentData?.tomb_human,
-                    prevMonthData
-                  ) ? (
-                    <span className="text-xs text-green-400 font-bold flex items-center">
-                      <ArrowUpRight className="h-3 w-3" />
-                      {getImprovement(
-                        "tomb_human",
-                        currentData?.tomb_human,
-                        prevMonthData
-                      )}
-                    </span>
-                  ) : prevMonthData?.tomb_human !== undefined ? (
-                    <span className="text-xs text-slate-500 font-bold">=</span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/horde.webp"
-                    alt="Horde"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.tomb_horde || 0}
-                  </span>
-                  {getImprovement(
-                    "tomb_horde",
-                    currentData?.tomb_horde,
-                    prevMonthData
-                  ) ? (
-                    <span className="text-xs text-green-400 font-bold flex items-center">
-                      <ArrowUpRight className="h-3 w-3" />
-                      {getImprovement(
-                        "tomb_horde",
-                        currentData?.tomb_horde,
-                        prevMonthData
-                      )}
-                    </span>
-                  ) : prevMonthData?.tomb_horde !== undefined ? (
-                    <span className="text-xs text-slate-500 font-bold">=</span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/ld.webp"
-                    alt="L/D"
-                    width={12}
-                    height={12}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.tomb_ld || 0}
-                  </span>
-                  {getImprovement(
-                    "tomb_ld",
-                    currentData?.tomb_ld,
-                    prevMonthData
-                  ) ? (
-                    <span className="text-xs text-green-400 font-bold flex items-center">
-                      <ArrowUpRight className="h-3 w-3" />
-                      {getImprovement(
-                        "tomb_ld",
-                        currentData?.tomb_ld,
-                        prevMonthData
-                      )}
-                    </span>
-                  ) : prevMonthData?.tomb_ld !== undefined ? (
-                    <span className="text-xs text-slate-500 font-bold">=</span>
-                  ) : null}
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/undead.webp"
-                    alt="Undead"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.tomb_undead || 0}
-                  </span>
-                  {getImprovement(
-                    "tomb_undead",
-                    currentData?.tomb_undead,
-                    prevMonthData
-                  ) ? (
-                    <span className="text-xs text-green-400 font-bold flex items-center">
-                      <ArrowUpRight className="h-3 w-3" />
-                      {getImprovement(
-                        "tomb_undead",
-                        currentData?.tomb_undead,
-                        prevMonthData
-                      )}
-                    </span>
-                  ) : prevMonthData?.tomb_undead !== undefined ? (
-                    <span className="text-xs text-slate-500 font-bold">=</span>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-            {/* Relics AGI */}
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
-              <div className="flex items-center gap-2">
-                <Image
-                  src="/assetsoul/type/agility.webp"
-                  alt="Agility"
-                  width={16}
-                  height={16}
-                  className="rounded"
-                />
-                <span className="text-sm font-semibold text-slate-300">
-                  Relics
+              {getImprovement("power", currentData?.power, prevMonthData) ? (
+                <span className="text-xs text-green-400 font-bold flex items-center gap-0.5">
+                  <ArrowUpRight className="h-3 w-3" />
+                  {getImprovement("power", currentData?.power, prevMonthData)}
                 </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi1.webp"
-                    alt="AGI 1"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.agility?.[0] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi2.webp"
-                    alt="AGI 2"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.agility?.[1] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi3.webp"
-                    alt="AGI 3"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.agility?.[2] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi4.webp"
-                    alt="AGI 4"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.agility?.[3] || 0}
-                  </span>
-                </div>
-              </div>
+              ) : prevMonthData?.power !== undefined ? (
+                <span className="text-xs text-slate-500 font-bold">=</span>
+              ) : null}
             </div>
+            {/* Tombs + Relics side-by-side */}
+            <div className="col-span-2 grid md:grid-cols-2 gap-3 items-start">
+              {/* Tombs: 2x3 grid (5 items) */}
+              <div className="p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden">
+                <div className="mb-2 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-slate-300">
+                    Tombs
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 sm:grid-cols-3 gap-2">
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/elf.webp"
+                      alt="Elf"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-bold text-slate-100">
+                      {currentData?.tomb_elf || 0}
+                    </span>
+                    {getImprovement(
+                      "tomb_elf",
+                      currentData?.tomb_elf,
+                      prevMonthData
+                    ) ? (
+                      <span className="text-xs text-green-400 font-bold flex items-center">
+                        <ArrowUpRight className="h-3 w-3" />
+                        {getImprovement(
+                          "tomb_elf",
+                          currentData?.tomb_elf,
+                          prevMonthData
+                        )}
+                      </span>
+                    ) : prevMonthData?.tomb_elf !== undefined ? (
+                      <span className="text-xs text-slate-500 font-bold">
+                        =
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/human.webp"
+                      alt="Human"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-bold text-slate-100">
+                      {currentData?.tomb_human || 0}
+                    </span>
+                    {getImprovement(
+                      "tomb_human",
+                      currentData?.tomb_human,
+                      prevMonthData
+                    ) ? (
+                      <span className="text-xs text-green-400 font-bold flex items-center">
+                        <ArrowUpRight className="h-3 w-3" />
+                        {getImprovement(
+                          "tomb_human",
+                          currentData?.tomb_human,
+                          prevMonthData
+                        )}
+                      </span>
+                    ) : prevMonthData?.tomb_human !== undefined ? (
+                      <span className="text-xs text-slate-500 font-bold">
+                        =
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/horde.webp"
+                      alt="Horde"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-bold text-slate-100">
+                      {currentData?.tomb_horde || 0}
+                    </span>
+                    {getImprovement(
+                      "tomb_horde",
+                      currentData?.tomb_horde,
+                      prevMonthData
+                    ) ? (
+                      <span className="text-xs text-green-400 font-bold flex items-center">
+                        <ArrowUpRight className="h-3 w-3" />
+                        {getImprovement(
+                          "tomb_horde",
+                          currentData?.tomb_horde,
+                          prevMonthData
+                        )}
+                      </span>
+                    ) : prevMonthData?.tomb_horde !== undefined ? (
+                      <span className="text-xs text-slate-500 font-bold">
+                        =
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/ld.webp"
+                      alt="L/D"
+                      width={12}
+                      height={12}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-bold text-slate-100">
+                      {currentData?.tomb_ld || 0}
+                    </span>
+                    {getImprovement(
+                      "tomb_ld",
+                      currentData?.tomb_ld,
+                      prevMonthData
+                    ) ? (
+                      <span className="text-xs text-green-400 font-bold flex items-center">
+                        <ArrowUpRight className="h-3 w-3" />
+                        {getImprovement(
+                          "tomb_ld",
+                          currentData?.tomb_ld,
+                          prevMonthData
+                        )}
+                      </span>
+                    ) : prevMonthData?.tomb_ld !== undefined ? (
+                      <span className="text-xs text-slate-500 font-bold">
+                        =
+                      </span>
+                    ) : null}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Image
+                      src="/assetsoul/undead.webp"
+                      alt="Undead"
+                      width={16}
+                      height={16}
+                      className="rounded"
+                    />
+                    <span className="text-sm font-bold text-slate-100">
+                      {currentData?.tomb_undead || 0}
+                    </span>
+                    {getImprovement(
+                      "tomb_undead",
+                      currentData?.tomb_undead,
+                      prevMonthData
+                    ) ? (
+                      <span className="text-xs text-green-400 font-bold flex items-center">
+                        <ArrowUpRight className="h-3 w-3" />
+                        {getImprovement(
+                          "tomb_undead",
+                          currentData?.tomb_undead,
+                          prevMonthData
+                        )}
+                      </span>
+                    ) : prevMonthData?.tomb_undead !== undefined ? (
+                      <span className="text-xs text-slate-500 font-bold">
+                        =
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+              </div>
 
-            {/* Relics INT */}
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
-              <div className="flex items-center gap-2">
-                <Image
-                  src="/assetsoul/type/intelligence.webp"
-                  alt="Intelligence"
-                  width={16}
-                  height={16}
-                  className="rounded"
-                />
+              {/* Relics summary (AGI, INT, STR) */}
+              <div className="p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden">
                 <span className="text-sm font-semibold text-slate-300">
                   Relics
                 </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int1.webp"
-                    alt="INT 1"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.intelligence?.[0] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int2.webp"
-                    alt="INT 2"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.intelligence?.[1] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int3.webp"
-                    alt="INT 3"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.intelligence?.[2] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int4.webp"
-                    alt="INT 4"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.intelligence?.[3] || 0}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* Relics STR */}
-            <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
-              <div className="flex items-center gap-2">
-                <Image
-                  src="/assetsoul/type/strenght.webp"
-                  alt="Strength"
-                  width={16}
-                  height={16}
-                  className="rounded"
-                />
-                <span className="text-sm font-semibold text-slate-300">
-                  Relics
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str1.webp"
-                    alt="STR 1"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.strength?.[0] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str2.webp"
-                    alt="STR 2"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.strength?.[1] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str3.webp"
-                    alt="STR 3"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.strength?.[2] || 0}
-                  </span>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str4.webp"
-                    alt="STR 4"
-                    width={14}
-                    height={14}
-                    className="rounded"
-                  />
-                  <span className="text-sm font-bold text-slate-100">
-                    {currentData?.relics?.strength?.[3] || 0}
-                  </span>
+                <div className="mt-2 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/agility.webp"
+                        alt="Agility"
+                        width={16}
+                        height={16}
+                        className="rounded"
+                      />
+                      <span className="text-xs text-slate-400">AGI</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={`agi-${idx}`}
+                          className="flex items-center gap-1"
+                        >
+                          <Image
+                            src={`/assetsoul/relics/agi${idx + 1}.webp`}
+                            alt={`AGI ${idx + 1}`}
+                            width={14}
+                            height={14}
+                            className="rounded"
+                          />
+                          <span className="text-xs font-bold text-slate-100">
+                            {currentData?.relics?.agility?.[idx] || 0}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/intelligence.webp"
+                        alt="Intelligence"
+                        width={16}
+                        height={16}
+                        className="rounded"
+                      />
+                      <span className="text-xs text-slate-400">INT</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={`int-${idx}`}
+                          className="flex items-center gap-1"
+                        >
+                          <Image
+                            src={`/assetsoul/relics/int${idx + 1}.webp`}
+                            alt={`INT ${idx + 1}`}
+                            width={14}
+                            height={14}
+                            className="rounded"
+                          />
+                          <span className="text-xs font-bold text-slate-100">
+                            {currentData?.relics?.intelligence?.[idx] || 0}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <Image
+                        src="/assetsoul/type/strenght.webp"
+                        alt="Strength"
+                        width={16}
+                        height={16}
+                        className="rounded"
+                      />
+                      <span className="text-xs text-slate-400">STR</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {Array.from({ length: 4 }).map((_, idx) => (
+                        <div
+                          key={`str-${idx}`}
+                          className="flex items-center gap-1"
+                        >
+                          <Image
+                            src={`/assetsoul/relics/str${idx + 1}.webp`}
+                            alt={`STR ${idx + 1}`}
+                            width={14}
+                            height={14}
+                            className="rounded"
+                          />
+                          <span className="text-xs font-bold text-slate-100">
+                            {currentData?.relics?.strength?.[idx] || 0}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
 
             {/* Books & New Artifacts */}
-            <div className="col-span-2 grid grid-cols-2 gap-3">
+            <div className="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-3 min-w-0">
               {/* Books */}
-              <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
+              <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden min-w-0">
                 <span className="text-sm font-semibold text-slate-300">
                   Books
                 </span>
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-2 sm:gap-3 flex-wrap justify-end">
                   <div className="flex items-center gap-1">
                     <Image
                       src="/assetsoul/book/book.webp"
@@ -1504,11 +1431,11 @@ function MonthlyProgressCard({
               </div>
 
               {/* New Artifacts */}
-              <div className="flex flex-col p-3 rounded-lg border border-slate-700/50 bg-slate-800/20">
+              <div className="flex flex-col p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden min-w-0">
                 <span className="text-sm font-semibold text-slate-300 mb-2">
                   New Artifacts
                 </span>
-                <div className="flex flex-wrap items-center gap-2 max-h-20 overflow-y-auto">
+                <div className="flex flex-wrap items-center gap-2 max-h-24 overflow-y-auto">
                   {getNewArtifacts().length > 0 ? (
                     getNewArtifacts().map((artifact) => (
                       <div
@@ -2024,8 +1951,8 @@ function ProgressRow({
   hasPreviousData?: boolean;
 }) {
   return (
-    <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 hover:bg-slate-800/30 transition-colors">
-      <div className="flex items-center gap-2">
+    <div className="flex items-center justify-between p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 hover:bg-slate-800/30 transition-colors min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
         {icon && (
           <Image
             src={icon}
@@ -2035,9 +1962,11 @@ function ProgressRow({
             className="rounded"
           />
         )}
-        <span className="text-sm font-semibold text-slate-300">{label}</span>
+        <span className="text-sm font-semibold text-slate-300 truncate">
+          {label}
+        </span>
       </div>
-      <div className="flex items-center gap-1">
+      <div className="flex items-center gap-1 shrink-0">
         <span className="text-sm font-bold text-slate-100">{value}</span>
         {improvement ? (
           <span className="text-xs text-green-400 font-bold flex items-center gap-0.5">

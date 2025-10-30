@@ -70,10 +70,25 @@ export default function GvgEventDetailPage({
   const [isSaving, setIsSaving] = useState(false);
   const [isCompleting, setIsCompleting] = useState(false);
   const [showCompleteDialog, setShowCompleteDialog] = useState(false);
+  const [currentRanking, setCurrentRanking] = useState<number | null>(null);
+  const [rankInput, setRankInput] = useState("");
+  const [rankError, setRankError] = useState("");
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (showCompleteDialog) {
+      setRankError("");
+      setRankInput((prev) =>
+        prev ? prev : currentRanking !== null ? String(currentRanking) : ""
+      );
+    } else {
+      setRankInput("");
+      setRankError("");
+    }
+  }, [showCompleteDialog, currentRanking]);
 
   const loadData = async () => {
     try {
@@ -112,6 +127,18 @@ export default function GvgEventDetailPage({
       }
 
       if (membersData.members) setMembers(membersData.members);
+
+      try {
+        const rankingsResponse = await fetch("/api/gvg-rankings?limit=1");
+        if (rankingsResponse.ok) {
+          const rankingsData = await rankingsResponse.json();
+          if (rankingsData.rankings && rankingsData.rankings.length > 0) {
+            setCurrentRanking(rankingsData.rankings[0].rank ?? null);
+          }
+        }
+      } catch (rankError) {
+        console.error("Error loading current GVG ranking:", rankError);
+      }
     } catch (error) {
       console.error("Error loading GVG data:", error);
     } finally {
@@ -332,6 +359,50 @@ export default function GvgEventDetailPage({
 
   const gvgWinner = calculateGvgWinner();
 
+  const handleCompleteBattle = async () => {
+    if (!event) return;
+
+    if (!rankInput.trim()) {
+      setRankError("Please enter the new ranking position");
+      return;
+    }
+
+    const parsedRank = parseInt(rankInput, 10);
+    if (Number.isNaN(parsedRank) || parsedRank <= 0) {
+      setRankError("Ranking must be a positive number");
+      return;
+    }
+
+    setRankError("");
+    setIsCompleting(true);
+
+    try {
+      const response = await fetch(`/api/gvg-events/${event.id}/complete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rank: parsedRank }),
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        setShowCompleteDialog(false);
+        router.push("/gvg");
+      } else {
+        if (data?.error) {
+          setRankError(data.error);
+        } else {
+          alert("Error completing battle");
+        }
+        setIsCompleting(false);
+      }
+    } catch (error) {
+      console.error("Error completing GVG battle:", error);
+      alert("Connection error");
+      setIsCompleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen relative">
       <div className="fixed inset-0 z-0">
@@ -417,7 +488,6 @@ export default function GvgEventDetailPage({
                           return null;
                         })()}
                       </div>
-                      pnpm
                     </div>
                     <div className="flex items-center gap-4 flex-wrap">
                       <div>
@@ -460,6 +530,36 @@ export default function GvgEventDetailPage({
                               calculate the battlefield winners and overall
                               result.
                             </AlertDialogDescription>
+                            <div className="space-y-3 pt-3">
+                              <div className="space-y-2">
+                                <Label
+                                  htmlFor="gvg-ranking-input"
+                                  className="text-slate-200"
+                                >
+                                  New Ranking Position
+                                </Label>
+                                <Input
+                                  id="gvg-ranking-input"
+                                  type="number"
+                                  min={1}
+                                  value={rankInput}
+                                  onChange={(e) => setRankInput(e.target.value)}
+                                  disabled={isCompleting}
+                                  placeholder="Enter the new guild rank"
+                                  className="border-slate-600 bg-slate-800/60 text-slate-100"
+                                />
+                                {currentRanking !== null && (
+                                  <p className="text-xs text-slate-500">
+                                    Previous ranking: #{currentRanking}
+                                  </p>
+                                )}
+                                {rankError && (
+                                  <p className="text-xs text-red-400 font-semibold">
+                                    {rankError}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
                           </AlertDialogHeader>
                           <AlertDialogFooter>
                             <AlertDialogCancel
@@ -469,30 +569,7 @@ export default function GvgEventDetailPage({
                               Cancel
                             </AlertDialogCancel>
                             <AlertDialogAction
-                              onClick={async () => {
-                                setIsCompleting(true);
-                                try {
-                                  const response = await fetch(
-                                    `/api/gvg-events/${event.id}/complete`,
-                                    {
-                                      method: "POST",
-                                    }
-                                  );
-                                  const data = await response.json();
-                                  if (response.ok) {
-                                    setShowCompleteDialog(false);
-                                    router.push("/gvg");
-                                  } else {
-                                    alert(
-                                      data.error || "Error completing battle"
-                                    );
-                                    setIsCompleting(false);
-                                  }
-                                } catch (error) {
-                                  alert("Connection error");
-                                  setIsCompleting(false);
-                                }
-                              }}
+                              onClick={handleCompleteBattle}
                               disabled={isCompleting}
                               className="bg-green-600 hover:bg-green-700 text-white"
                             >

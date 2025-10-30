@@ -34,6 +34,37 @@ export default async function GvgPage() {
     console.error("[GVG] Error fetching events:", error);
   }
 
+  const { data: rankingEntries, error: rankingError } = await supabase
+    .from("gvg_rankings")
+    .select("event_id, rank, created_at")
+    .order("created_at", { ascending: false });
+
+  if (rankingError) {
+    console.error("[GVG] Error fetching rankings:", rankingError);
+  }
+
+  const rankingTimeline = rankingEntries || [];
+  const rankingByEvent = new Map<
+    string,
+    { rank: number; created_at: string; previousRank: number | null }
+  >();
+
+  rankingTimeline.forEach((entry, index) => {
+    const previous = rankingTimeline[index + 1]?.rank ?? null;
+    rankingByEvent.set(entry.event_id, {
+      rank: entry.rank,
+      created_at: entry.created_at,
+      previousRank: previous,
+    });
+  });
+
+  const latestRanking = rankingTimeline[0] ?? null;
+  const previousRanking = rankingTimeline[1] ?? null;
+  const rankingDelta =
+    latestRanking && previousRanking
+      ? previousRanking.rank - latestRanking.rank
+      : null;
+
   // Fetch results for completed events
   const eventsWithResults = await Promise.all(
     (events || []).map(async (event) => {
@@ -94,6 +125,7 @@ export default async function GvgPage() {
 
       return {
         ...event,
+        ranking: rankingByEvent.get(event.id) ?? null,
         result: {
           ourWins,
           opponentWins,
@@ -273,7 +305,7 @@ export default async function GvgPage() {
                   alt="GVG Portal"
                   width={48}
                   height={48}
-                  className="rounded-lg"
+                  className="rounded-lg hidden md:block"
                 />
                 <div className="flex items-center gap-3 flex-wrap">
                   <div>
@@ -294,44 +326,72 @@ export default async function GvgPage() {
               </div>
             </div>
 
-            {/* Summary stats: Wins / Losses / Draws */}
-            <div className="mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <Card className="border-green-500/30 bg-slate-900/50 backdrop-blur">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-slate-400">Wins</p>
-                      <p className="text-2xl font-bold text-green-400">
-                        {resultsTotals.wins}
+            {/* Summary stats: Rank + Wins / Losses / Draws */}
+            <div className="mb-8 space-y-4 xl:space-y-0 xl:flex xl:gap-4 xl:items-stretch">
+              <Card className="border-blue-500/30 bg-slate-900/50 backdrop-blur xl:flex-[0_0_260px] xl:h-full">
+                <CardContent className="py-4 flex flex-col items-center text-center gap-1 xl:gap-2 justify-center h-full">
+                  <p className="text-sm text-slate-400">Current GVG Rank</p>
+                  {latestRanking ? (
+                    <>
+                      <p className="text-3xl xl:text-4xl font-bold text-blue-400">
+                        #{latestRanking.rank}
                       </p>
-                    </div>
-                  </div>
+                      {rankingDelta !== null && rankingDelta !== 0 ? (
+                        <p
+                          className={`text-xs font-semibold ${
+                            rankingDelta > 0 ? "text-green-400" : "text-red-400"
+                          }`}
+                        >
+                          {rankingDelta > 0 ? "Improved" : "Dropped"}{" "}
+                          {Math.abs(rankingDelta)}{" "}
+                          {Math.abs(rankingDelta) === 1 ? "place" : "places"}
+                        </p>
+                      ) : previousRanking ? (
+                        <p className="text-xs text-slate-400">
+                          Unchanged from previous war
+                        </p>
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="text-sm text-slate-500">
+                      No ranking recorded yet
+                    </p>
+                  )}
                 </CardContent>
               </Card>
-              <Card className="border-red-500/30 bg-slate-900/50 backdrop-blur">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-slate-400">Losses</p>
-                      <p className="text-2xl font-bold text-red-400">
-                        {resultsTotals.losses}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              <Card className="border-slate-500/30 bg-slate-900/50 backdrop-blur">
-                <CardContent className="py-4">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <p className="text-sm text-slate-400">Draws</p>
-                      <p className="text-2xl font-bold text-slate-200">
-                        {resultsTotals.draws}
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+
+              <div className="flex justify-center gap-3 flex-wrap xl:flex-nowrap xl:flex-1 xl:justify-start xl:items-stretch">
+                <Card className="border-green-500/30 bg-slate-900/60 backdrop-blur text-center flex-1 min-w-[110px] xl:flex-[0_0_260px] xl:h-full">
+                  <CardContent className="py-3 flex flex-col items-center justify-center gap-1 h-full">
+                    <p className="text-xs uppercase tracking-wide text-green-300 font-semibold">
+                      Wins
+                    </p>
+                    <p className="text-xl xl:text-2xl font-bold text-green-400">
+                      {resultsTotals.wins}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card className="border-red-500/30 bg-slate-900/60 backdrop-blur text-center flex-1 min-w-[110px] xl:flex-[0_0_260px] xl:h-full">
+                  <CardContent className="py-3 flex flex-col items-center justify-center gap-1 h-full">
+                    <p className="text-xs uppercase tracking-wide text-red-300 font-semibold">
+                      Losses
+                    </p>
+                    <p className="text-xl xl:text-2xl font-bold text-red-400">
+                      {resultsTotals.losses}
+                    </p>
+                  </CardContent>
+                </Card>
+                <Card className="border-slate-500/30 bg-slate-900/60 backdrop-blur text-center flex-1 min-w-[110px] xl:flex-[0_0_260px] xl:h-full">
+                  <CardContent className="py-3 flex flex-col items-center justify-center gap-1 h-full">
+                    <p className="text-xs uppercase tracking-wide text-slate-300 font-semibold">
+                      Draws
+                    </p>
+                    <p className="text-xl xl:text-2xl font-bold text-slate-200">
+                      {resultsTotals.draws}
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-[1fr_350px]">
@@ -398,6 +458,47 @@ export default async function GvgPage() {
                                   height={64}
                                   className="rounded-lg opacity-80"
                                 />
+                              </div>
+                            )}
+                            {event.status === "completed" && event.ranking && (
+                              <div className="mt-4 text-center">
+                                <span className="block text-xs font-semibold uppercase text-slate-400 tracking-wide">
+                                  Ranking after war
+                                </span>
+                                <span className="block text-lg font-bold text-blue-400">
+                                  #{event.ranking.rank}
+                                </span>
+                                {(() => {
+                                  if (event.ranking.previousRank === null) {
+                                    return null;
+                                  }
+                                  const diff =
+                                    event.ranking.previousRank -
+                                    event.ranking.rank;
+                                  if (diff > 0) {
+                                    return (
+                                      <span className="text-xs text-green-400 font-semibold">
+                                        Improved by {diff}{" "}
+                                        {diff === 1 ? "place" : "places"}
+                                      </span>
+                                    );
+                                  }
+                                  if (diff < 0) {
+                                    return (
+                                      <span className="text-xs text-red-400 font-semibold">
+                                        Dropped by {Math.abs(diff)}{" "}
+                                        {Math.abs(diff) === 1
+                                          ? "place"
+                                          : "places"}
+                                      </span>
+                                    );
+                                  }
+                                  return (
+                                    <span className="text-xs text-slate-400 font-semibold">
+                                      Unchanged from previous rank
+                                    </span>
+                                  );
+                                })()}
                               </div>
                             )}
                           </CardContent>

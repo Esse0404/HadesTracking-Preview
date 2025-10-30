@@ -7,6 +7,27 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
+    let rankValue: number | null = null;
+
+    try {
+      const body = await request.json();
+      if (body && body.rank !== undefined && body.rank !== null) {
+        const parsed = parseInt(body.rank, 10);
+        if (!Number.isNaN(parsed) && parsed > 0) {
+          rankValue = parsed;
+        }
+      }
+    } catch (_err) {
+      // Ignore JSON parse errors; we validate rank below
+    }
+
+    if (rankValue === null) {
+      return NextResponse.json(
+        { error: "Ranking position is required to complete the war" },
+        { status: 400 }
+      );
+    }
+
     const supabase = await createClient();
 
     // Get all fields for this event
@@ -76,6 +97,27 @@ export async function POST(
       throw updateError;
     }
 
+    const { error: rankingError } = await supabase.from("gvg_rankings").upsert(
+      {
+        event_id: id,
+        rank: rankValue,
+        created_at: new Date().toISOString(),
+      },
+      { onConflict: "event_id" }
+    );
+
+    if (rankingError) {
+      throw rankingError;
+    }
+
+    const { data: previousRanking } = await supabase
+      .from("gvg_rankings")
+      .select("rank, created_at")
+      .neq("event_id", id)
+      .order("created_at", { ascending: false })
+      .limit(1)
+      .maybeSingle();
+
     return NextResponse.json({
       success: true,
       event: updatedEvent,
@@ -83,6 +125,10 @@ export async function POST(
         ourWins,
         opponentWins,
         ties,
+      },
+      ranking: {
+        rank: rankValue,
+        previousRank: previousRanking?.rank ?? null,
       },
     });
   } catch (error: any) {

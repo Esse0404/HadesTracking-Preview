@@ -80,11 +80,11 @@ export function MemberCard({ member }: { member: Member }) {
   };
 
   return (
-    <Card className="border-red-500/30 bg-slate-800/70 backdrop-blur transition-all hover:border-red-600/50">
+    <Card className="border-red-500/30 bg-slate-800/70 backdrop-blur transition-all hover:border-red-600/50 relative overflow-hidden isolate">
       <CardHeader>
         <div className="flex items-center justify-between">
           <div className="flex-1">
-            <div className="flex items-center gap-2 flex-wrap">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
               {member.avatar_url && (
                 <Image
                   src={member.avatar_url}
@@ -94,12 +94,12 @@ export function MemberCard({ member }: { member: Member }) {
                   className="rounded-full border-2 border-slate-600"
                 />
               )}
-              <CardTitle className="text-xl text-slate-100">
+              <CardTitle className="text-xl text-slate-100 truncate">
                 {member.name}
               </CardTitle>
               {member.power !== undefined && (
                 <span className="text-sm text-slate-400">
-                  GVG Power: {member.power.toLocaleString('en-US')}
+                  GVG Power {member.power.toLocaleString('en-US')}
                 </span>
               )}
             </div>

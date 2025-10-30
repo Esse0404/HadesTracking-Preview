@@ -123,109 +123,119 @@ export default function HomePage() {
           // Authenticated - Show navigation buttons
           <div className="transition-all duration-500 ease-in-out animate-in fade-in w-full">
             <div className="flex items-center justify-center">
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-4 max-w-7xl w-full px-4 auto-rows-max">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 md:gap-4 max-w-7xl w-full px-4 auto-rows-max isolate">
                 <Button
                   onClick={() => router.push("/rankings")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 relative hover:z-10"
                 >
-                  <div className="w-full text-center overflow-hidden">
+                  <div className="w-full overflow-hidden flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
                     <Image
                       src="/assetsoul/icon/ranking.webp"
                       alt="Rankings"
                       width={32}
                       height={32}
-                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                      className="rounded md:w-10 md:h-10 flex-shrink-0"
                     />
-                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
-                      Rankings
-                    </h2>
-                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                      Compare rankings across all game modes
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
+                        Rankings
+                      </h2>
+                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                        Compare rankings across all game modes
+                      </p>
+                    </div>
                   </div>
                 </Button>
 
                 <Button
                   onClick={() => router.push("/mimic-events")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 relative hover:z-10"
                 >
-                  <div className="w-full text-center overflow-hidden">
+                  <div className="w-full overflow-hidden flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
                     <Image
                       src="/assetsoul/red.webp"
                       alt="Mimic Events"
                       width={32}
                       height={32}
-                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                      className="rounded md:w-10 md:h-10 flex-shrink-0"
                     />
-                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
-                      Mimic Events
-                    </h2>
-                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                      Track monthly mimic events
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
+                        Mimic Events
+                      </h2>
+                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                        Track monthly mimic events
+                      </p>
+                    </div>
                   </div>
                 </Button>
 
                 <Button
                   onClick={() => router.push("/gvg")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4"
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 relative hover:z-10"
                 >
-                  <div className="w-full text-center overflow-hidden">
+                  <div className="w-full overflow-hidden flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
                     <Image
                       src="/assetsoul/icon/gvg.webp"
                       alt="GVG"
                       width={32}
                       height={32}
-                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                      className="rounded md:w-10 md:h-10 flex-shrink-0"
                     />
-                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
-                      Guild War (GVG)
-                    </h2>
-                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                      Track guild battles and victories
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
+                        Guild War (GVG)
+                      </h2>
+                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                        Track guild battles and victories
+                      </p>
+                    </div>
                   </div>
                 </Button>
 
                 <Button
                   onClick={() => router.push("/monthly-progress")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 order-4 md:order-4"
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 order-4 md:order-4 relative hover:z-10"
                 >
-                  <div className="w-full text-center overflow-hidden">
+                  <div className="w-full overflow-hidden flex flex-col items-center gap-3 text-center md:flex-row md:items-center md:text-left">
                     <Image
                       src="/assetsoul/journey.webp"
                       alt="Monthly Progress"
                       width={32}
                       height={32}
-                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                      className="rounded md:w-10 md:h-10 flex-shrink-0"
                     />
-                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
-                      Monthly Progress
-                    </h2>
-                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                      View monthly progress tracking
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
+                        Monthly Progress
+                      </h2>
+                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                        View monthly progress tracking
+                      </p>
+                    </div>
                   </div>
                 </Button>
 
                 <Button
                   onClick={() => router.push("/dashboard")}
-                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 col-span-2 md:col-span-1 order-last md:order-first"
+                  className="cursor-pointer bg-orange-950 backdrop-blur hover:bg-orange-900 transition-all hover:scale-105 border-2 border-orange-800 h-auto p-4 md:p-5 lg:p-4 col-span-2 md:col-span-1 order-last md:order-first relative hover:z-10"
                 >
-                  <div className="w-full text-center overflow-hidden">
+                  <div className="w-full overflow-hidden flex items-center gap-3 text-left">
                     <Image
                       src="/assetsoul/icon/noah.webp"
                       alt="Noah"
                       width={32}
                       height={32}
-                      className="rounded mx-auto mb-2 md:mb-3 md:w-10 md:h-10"
+                      className="rounded md:w-10 md:h-10 flex-shrink-0"
                     />
-                    <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 mb-1 md:mb-2 whitespace-normal">
-                      Guild Members
-                    </h2>
-                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                      View and manage guild member progress
-                    </p>
+                    <div className="min-w-0">
+                      <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
+                        Guild Members
+                      </h2>
+                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                        View and manage guild member progress
+                      </p>
+                    </div>
                   </div>
                 </Button>
               </div>

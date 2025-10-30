@@ -288,8 +288,9 @@ export default async function RankingsPage() {
                             height={48}
                             className="mr-3 rounded"
                           />
-                          <div className="font-semibold text-slate-100">
-                            Tower of Souls
+                          <div className="font-semibold text-slate-100 text-center leading-tight">
+                            <span className="block">Tower</span>
+                            <span className="block">of Souls</span>
                           </div>
                         </Button>
                       </Link>
@@ -305,8 +306,9 @@ export default async function RankingsPage() {
                             height={48}
                             className="mr-3 rounded"
                           />
-                          <div className="font-semibold text-slate-100">
-                            Tower of Night
+                          <div className="font-semibold text-slate-100 text-center leading-tight">
+                            <span className="block">Tower</span>
+                            <span className="block">of Night</span>
                           </div>
                         </Button>
                       </Link>
