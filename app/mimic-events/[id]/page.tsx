@@ -16,6 +16,17 @@ import Link from "next/link";
 import Image from "next/image";
 import BackgroundImage from "next/image";
 import { UpdateDayScoresDialog } from "@/components/update-day-scores-dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Label } from "@/components/ui/label";
 
 interface Event {
   id: string;
@@ -65,30 +76,65 @@ export default function MimicEventDetailPage({
   const [editValue, setEditValue] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
   const [selectedDay, setSelectedDay] = useState<number>(1);
+  const [rankings, setRankings] = useState<Record<string, number>>({});
+  const [completeDialogOpen, setCompleteDialogOpen] = useState(false);
+  const [rankInputs, setRankInputs] = useState<Record<string, string>>({});
+  const [rankError, setRankError] = useState("");
+  const [isCompleting, setIsCompleting] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (completeDialogOpen && event) {
+      const mimics = [event.mimic1, event.mimic2, event.mimic3];
+      const defaults = mimics.reduce<Record<string, string>>((acc, mimic) => {
+        acc[mimic] = rankings[mimic] ? String(rankings[mimic]) : "";
+        return acc;
+      }, {});
+      setRankInputs(defaults);
+      setRankError("");
+    }
+
+    if (!completeDialogOpen) {
+      setRankError("");
+    }
+  }, [completeDialogOpen, event, rankings]);
 
   const loadData = async () => {
     try {
       const { id } = await params;
 
       // Load all data in parallel
-      const [eventResponse, membersResponse, scoresResponse] =
+      const [eventResponse, membersResponse, scoresResponse, rankingsResponse] =
         await Promise.all([
           fetch(`/api/mimic-events?id=${id}`),
           fetch("/api/members"),
           fetch(`/api/mimic-event-scores?event_id=${id}`),
+          fetch(`/api/mimic-event-rankings?event_id=${id}`),
         ]);
 
       const eventData = await eventResponse.json();
       const membersData = await membersResponse.json();
       const scoresData = await scoresResponse.json();
+      const rankingsData = await rankingsResponse.json();
 
       setEvent(eventData.event);
       setMembers(membersData.members || []);
       setScores(scoresData.scores || []);
+
+      const rankingMap = (rankingsData.rankings || []).reduce(
+        (
+          acc: Record<string, number>,
+          entry: { mimic_name: string; rank: number }
+        ) => {
+          acc[entry.mimic_name] = entry.rank;
+          return acc;
+        },
+        {}
+      );
+      setRankings(rankingMap);
     } catch (error) {
       console.error("Error loading data:", error);
     } finally {
@@ -290,6 +336,56 @@ export default function MimicEventDetailPage({
 
   const mimics = [event.mimic1, event.mimic2, event.mimic3];
 
+  const handleCompleteEvent = async () => {
+    if (!event) return;
+
+    const ranksPayload: Record<string, number> = {};
+    for (const mimic of mimics) {
+      const value = rankInputs[mimic];
+      if (!value) {
+        setRankError("Please provide a ranking for each mimic");
+        return;
+      }
+      const parsed = parseInt(value, 10);
+      if (Number.isNaN(parsed) || parsed <= 0) {
+        setRankError("Rankings must be positive numbers");
+        return;
+      }
+      ranksPayload[mimic] = parsed;
+    }
+
+    setRankError("");
+    setIsCompleting(true);
+
+    try {
+      const response = await fetch(`/api/mimic-events/${event.id}/complete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ rankings: ranksPayload }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (data?.error) {
+          setRankError(data.error);
+        } else {
+          setRankError("Unable to complete event. Try again.");
+        }
+        setIsCompleting(false);
+        return;
+      }
+
+      setCompleteDialogOpen(false);
+      await loadData();
+      setIsCompleting(false);
+    } catch (error) {
+      console.error("Error completing mimic event:", error);
+      setRankError("Connection error");
+      setIsCompleting(false);
+    }
+  };
+
   return (
     <div className="min-h-screen relative">
       {/* Background Image */}
@@ -321,7 +417,7 @@ export default function MimicEventDetailPage({
               </Button>
             </Link>
 
-            <div className="mb-8 flex items-start justify-between">
+            <div className="mb-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
               <div>
                 <h1 className="text-4xl font-bold text-slate-100 mb-2">
                   {new Date(event.date_start).toLocaleDateString("en-US", {
@@ -339,6 +435,30 @@ export default function MimicEventDetailPage({
                   {new Date(event.date_end).toLocaleDateString()}
                 </p>
               </div>
+              {event.is_active && (
+                <Button
+                  onClick={() => setCompleteDialogOpen(true)}
+                  className="bg-orange-600 hover:bg-orange-500 text-white cursor-pointer self-start"
+                >
+                  Complete Event
+                </Button>
+              )}
+            </div>
+
+            <div className="mb-6 grid gap-3 sm:grid-cols-3">
+              {mimics.map((mimic) => (
+                <div
+                  key={`ranking-${mimic}`}
+                  className="rounded-lg border border-orange-500/30 bg-slate-900/50 px-4 py-3 text-center"
+                >
+                  <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">
+                    {mimic}
+                  </p>
+                  <p className="text-2xl font-bold text-orange-200">
+                    {rankings[mimic] ? `#${rankings[mimic]}` : "—"}
+                  </p>
+                </div>
+              ))}
             </div>
 
             {/* Top 10 Totals Sum */}
@@ -560,6 +680,72 @@ export default function MimicEventDetailPage({
                 eventId={event.id}
                 onSave={loadData}
               />
+            )}
+
+            {event && (
+              <AlertDialog
+                open={completeDialogOpen}
+                onOpenChange={setCompleteDialogOpen}
+              >
+                <AlertDialogContent className="bg-slate-900 border border-slate-700">
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-slate-100">
+                      Complete Mimic Event
+                    </AlertDialogTitle>
+                    <AlertDialogDescription className="text-slate-400">
+                      Enter the ranking achieved for each mimic to mark this
+                      event as completed.
+                    </AlertDialogDescription>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                      {mimics.map((mimic) => (
+                        <div key={`complete-${mimic}`} className="space-y-2">
+                          <Label
+                            htmlFor={`rank-${mimic}`}
+                            className="text-slate-200 text-sm"
+                          >
+                            {mimic.toUpperCase()}
+                          </Label>
+                          <Input
+                            id={`rank-${mimic}`}
+                            type="number"
+                            min={1}
+                            value={rankInputs[mimic] || ""}
+                            onChange={(e) =>
+                              setRankInputs((prev) => ({
+                                ...prev,
+                                [mimic]: e.target.value,
+                              }))
+                            }
+                            disabled={isCompleting}
+                            placeholder="Enter rank"
+                            className="border-slate-600 bg-slate-800/60 text-slate-100"
+                          />
+                        </div>
+                      ))}
+                    </div>
+                    {rankError && (
+                      <p className="text-sm text-red-400 font-semibold mt-2">
+                        {rankError}
+                      </p>
+                    )}
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel
+                      disabled={isCompleting}
+                      className="bg-slate-700 hover:bg-slate-600 text-slate-200"
+                    >
+                      Cancel
+                    </AlertDialogCancel>
+                    <AlertDialogAction
+                      onClick={handleCompleteEvent}
+                      disabled={isCompleting}
+                      className="bg-orange-600 hover:bg-orange-500 text-white"
+                    >
+                      {isCompleting ? "Completing..." : "Complete"}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
         </main>

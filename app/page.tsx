@@ -13,10 +13,13 @@ export default function HomePage() {
   const [error, setError] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [gvgRank, setGvgRank] = useState<number | null>(null);
+  const [mimicRank, setMimicRank] = useState<number | null>(null);
   const router = useRouter();
 
   useEffect(() => {
     checkAuth();
+    loadRankSummary();
   }, []);
 
   const checkAuth = async () => {
@@ -28,6 +31,18 @@ export default function HomePage() {
       }
     } catch (error) {
       setIsAuthenticated(false);
+    }
+  };
+
+  const loadRankSummary = async () => {
+    try {
+      const response = await fetch("/api/rankings/summary");
+      if (!response.ok) return;
+      const data = await response.json();
+      setGvgRank(typeof data.gvgRank === "number" ? data.gvgRank : null);
+      setMimicRank(typeof data.mimicRank === "number" ? data.mimicRank : null);
+    } catch (error) {
+      console.error("Error loading rank summary", error);
     }
   };
 
@@ -71,7 +86,7 @@ export default function HomePage() {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 w-full flex flex-col items-center justify-start md:justify-start md:pt-72 pt-20 min-h-screen">
+      <div className="relative z-10 w-full flex flex-col items-center justify-start md:justify-start md:pt-72 lg:pt-102 pt-80 min-h-screen">
         {!isAuthenticated ? (
           <>
             {!showPassword ? (
@@ -263,7 +278,7 @@ export default function HomePage() {
 
       {/* Top Rankings - Only show when not authenticated */}
       {!isAuthenticated && (
-        <div className="fixed bottom-24 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col sm:flex-row gap-2 sm:gap-4 items-center w-full px-4 sm:w-auto">
+        <div className="fixed bottom-12 sm:bottom-6 left-1/2 -translate-x-1/2 z-20 flex flex-col sm:flex-row gap-2 sm:gap-4 items-center w-full px-4 sm:w-auto">
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-slate-100 bg-orange-950 hover:bg-orange-900 border-2 border-orange-800 transition-all hover:scale-105 backdrop-blur px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-lg w-[160px] sm:w-auto h-12">
             <Image
               src="/assetsoul/icon/gvg.webp"
@@ -272,7 +287,9 @@ export default function HomePage() {
               height={20}
               className="rounded sm:w-6 sm:h-6"
             />
-            <span className="text-sm sm:text-lg font-bold">Top 50 GVG</span>
+            <span className="text-sm sm:text-lg font-bold">
+              Top {gvgRank ?? 50} GVG
+            </span>
           </div>
           <div className="flex items-center justify-center gap-1.5 sm:gap-2 text-slate-100 bg-orange-950 hover:bg-orange-900 border-2 border-orange-800 transition-all hover:scale-105 backdrop-blur px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg shadow-lg w-[160px] sm:w-auto h-12">
             <Image
@@ -282,7 +299,9 @@ export default function HomePage() {
               height={20}
               className="rounded sm:w-6 sm:h-6"
             />
-            <span className="text-sm sm:text-lg font-bold">Top 40 Mimic</span>
+            <span className="text-sm sm:text-lg font-bold">
+              Top {mimicRank ?? 40} Mimic
+            </span>
           </div>
         </div>
       )}
