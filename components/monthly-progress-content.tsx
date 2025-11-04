@@ -843,9 +843,15 @@ function MonthlyProgressCard({
       fieldName === "ton" ||
       fieldName === "power"
     ) {
-      // Check if the field exists in previous data
-      if (prev[fieldName] !== undefined && prev[fieldName] !== null) {
-        const diff = (current || 0) - (prev[fieldName] || 0);
+      const prevKey =
+        fieldName === "tos"
+          ? "tos_level"
+          : fieldName === "ton"
+          ? "ton_level"
+          : fieldName;
+      const prevValue = prev[prevKey];
+      if (prevValue !== undefined && prevValue !== null) {
+        const diff = (current || 0) - (prevValue || 0);
         if (diff > 0) improvement = diff.toString();
       }
     } else if (fieldName.startsWith("tomb_")) {
