@@ -1097,52 +1097,22 @@ export function EditMemberForm({ member }: { member: Member }) {
               </div>
             </TabsContent>
 
-            <TabsContent value="stats" className="space-y-4 pt-4">
-              {/* Header Row: Agility, Intelligence, Strength */}
-              <div className="grid grid-cols-3 gap-4">
-                <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/type/agility.webp"
-                    alt="Agility"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  Agility
-                </h3>
-                <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/type/intelligence.webp"
-                    alt="Intelligence"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  Intelligence
-                </h3>
-                <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/type/strenght.webp"
-                    alt="Strength"
-                    width={16}
-                    height={16}
-                    className="rounded"
-                  />
-                  Strength
-                </h3>
-              </div>
-
-              {/* Row 1: All 1s and 2s */}
-              <div className="grid grid-cols-6 gap-2">
-                {/* Agility 1 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi1.webp"
-                    alt="AGI 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+            <TabsContent value="stats" className="space-y-6 pt-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="agility_1"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/agi1.webp"
+                      alt="AGI 1"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Agility 1 (0-60)
+                  </Label>
                   <Input
                     id="agility_1"
                     type="number"
@@ -1154,18 +1124,23 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("agility_1", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("agility_1", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Agility 2 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi2.webp"
-                    alt="AGI 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="agility_2"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/agi2.webp"
+                      alt="AGI 2"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Agility 2 (0-60)
+                  </Label>
                   <Input
                     id="agility_2"
                     type="number"
@@ -1177,114 +1152,23 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("agility_2", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("agility_2", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Intelligence 1 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int1.webp"
-                    alt="INT 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
-                  <Input
-                    id="intelligence_1"
-                    type="number"
-                    min="0"
-                    max="60"
-                    placeholder="0-60"
-                    value={progress.intelligence_1 ?? ""}
-                    onChange={(e) =>
-                      handleNumberChange("intelligence_1", e.target.value)
-                    }
-                    onBlur={() => handleNumberBlur("intelligence_1", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
-                  />
-                </div>
-                {/* Intelligence 2 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int2.webp"
-                    alt="INT 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
-                  <Input
-                    id="intelligence_2"
-                    type="number"
-                    min="0"
-                    max="60"
-                    placeholder="0-60"
-                    value={progress.intelligence_2 ?? ""}
-                    onChange={(e) =>
-                      handleNumberChange("intelligence_2", e.target.value)
-                    }
-                    onBlur={() => handleNumberBlur("intelligence_2", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
-                  />
-                </div>
-                {/* Strength 1 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str1.webp"
-                    alt="STR 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
-                  <Input
-                    id="strength_1"
-                    type="number"
-                    min="0"
-                    max="60"
-                    placeholder="0-60"
-                    value={progress.strength_1 ?? ""}
-                    onChange={(e) =>
-                      handleNumberChange("strength_1", e.target.value)
-                    }
-                    onBlur={() => handleNumberBlur("strength_1", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
-                  />
-                </div>
-                {/* Strength 2 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str2.webp"
-                    alt="STR 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
-                  <Input
-                    id="strength_2"
-                    type="number"
-                    min="0"
-                    max="60"
-                    placeholder="0-60"
-                    value={progress.strength_2 ?? ""}
-                    onChange={(e) =>
-                      handleNumberChange("strength_2", e.target.value)
-                    }
-                    onBlur={() => handleNumberBlur("strength_2", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
-                  />
-                </div>
-              </div>
-
-              {/* Row 2: All 3s and 4s */}
-              <div className="grid grid-cols-6 gap-2">
-                {/* Agility 3 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi3.webp"
-                    alt="AGI 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="agility_3"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/agi3.webp"
+                      alt="AGI 3"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Agility 3 (0-60)
+                  </Label>
                   <Input
                     id="agility_3"
                     type="number"
@@ -1296,18 +1180,23 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("agility_3", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("agility_3", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Agility 4 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/agi4.webp"
-                    alt="AGI 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="agility_4"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/agi4.webp"
+                      alt="AGI 4"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Agility 4 (0-60)
+                  </Label>
                   <Input
                     id="agility_4"
                     type="number"
@@ -1319,18 +1208,81 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("agility_4", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("agility_4", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Intelligence 3 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int3.webp"
-                    alt="INT 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="intelligence_1"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/int1.webp"
+                      alt="INT 1"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Intelligence 1 (0-60)
+                  </Label>
+                  <Input
+                    id="intelligence_1"
+                    type="number"
+                    min="0"
+                    max="60"
+                    placeholder="0-60"
+                    value={progress.intelligence_1 ?? ""}
+                    onChange={(e) =>
+                      handleNumberChange("intelligence_1", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("intelligence_1", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="intelligence_2"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/int2.webp"
+                      alt="INT 2"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Intelligence 2 (0-60)
+                  </Label>
+                  <Input
+                    id="intelligence_2"
+                    type="number"
+                    min="0"
+                    max="60"
+                    placeholder="0-60"
+                    value={progress.intelligence_2 ?? ""}
+                    onChange={(e) =>
+                      handleNumberChange("intelligence_2", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("intelligence_2", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="intelligence_3"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/int3.webp"
+                      alt="INT 3"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Intelligence 3 (0-60)
+                  </Label>
                   <Input
                     id="intelligence_3"
                     type="number"
@@ -1342,18 +1294,23 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("intelligence_3", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("intelligence_3", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Intelligence 4 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/int4.webp"
-                    alt="INT 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="intelligence_4"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/int4.webp"
+                      alt="INT 4"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Intelligence 4 (0-60)
+                  </Label>
                   <Input
                     id="intelligence_4"
                     type="number"
@@ -1365,18 +1322,81 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("intelligence_4", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("intelligence_4", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Strength 3 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str3.webp"
-                    alt="STR 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
+              </div>
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="strength_1"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/str1.webp"
+                      alt="STR 1"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Strength 1 (0-60)
+                  </Label>
+                  <Input
+                    id="strength_1"
+                    type="number"
+                    min="0"
+                    max="60"
+                    placeholder="0-60"
+                    value={progress.strength_1 ?? ""}
+                    onChange={(e) =>
+                      handleNumberChange("strength_1", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("strength_1", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="strength_2"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/str2.webp"
+                      alt="STR 2"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Strength 2 (0-60)
+                  </Label>
+                  <Input
+                    id="strength_2"
+                    type="number"
+                    min="0"
+                    max="60"
+                    placeholder="0-60"
+                    value={progress.strength_2 ?? ""}
+                    onChange={(e) =>
+                      handleNumberChange("strength_2", e.target.value)
+                    }
+                    onBlur={() => handleNumberBlur("strength_2", "0")}
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="strength_3"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/str3.webp"
+                      alt="STR 3"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Strength 3 (0-60)
+                  </Label>
                   <Input
                     id="strength_3"
                     type="number"
@@ -1388,18 +1408,23 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("strength_3", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("strength_3", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
-                {/* Strength 4 */}
-                <div className="flex items-center gap-1">
-                  <Image
-                    src="/assetsoul/relics/str4.webp"
-                    alt="STR 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                <div className="space-y-2">
+                  <Label
+                    htmlFor="strength_4"
+                    className="text-slate-300 flex items-center gap-2"
+                  >
+                    <Image
+                      src="/assetsoul/relics/str4.webp"
+                      alt="STR 4"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    Strength 4 (0-60)
+                  </Label>
                   <Input
                     id="strength_4"
                     type="number"
@@ -1411,7 +1436,7 @@ export function EditMemberForm({ member }: { member: Member }) {
                       handleNumberChange("strength_4", e.target.value)
                     }
                     onBlur={() => handleNumberBlur("strength_4", "0")}
-                    className="border-slate-600 bg-slate-800/50 text-slate-100 w-16 text-sm"
+                    className="border-slate-600 bg-slate-800/50 text-slate-100"
                   />
                 </div>
               </div>
