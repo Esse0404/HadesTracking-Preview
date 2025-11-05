@@ -758,7 +758,7 @@ export default function MimicEventDetailPage({
                           htmlFor="complete-password"
                           className="text-slate-200"
                         >
-                          Enter password to confirm completion:
+                          Enter password to confirm
                         </Label>
                         <Input
                           id="complete-password"

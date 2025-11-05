@@ -392,7 +392,7 @@ export default function GvgEventDetailPage({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           rank: parsedRank,
-          password: completePassword
+          password: completePassword,
         }),
       });
 
@@ -550,20 +550,27 @@ export default function GvgEventDetailPage({
                             </AlertDialogDescription>
                             <div className="space-y-4 pt-3">
                               <div className="space-y-2">
-                                <Label htmlFor="complete-password" className="text-slate-200">
-                                  Enter password to confirm completion:
+                                <Label
+                                  htmlFor="complete-password"
+                                  className="text-slate-200"
+                                >
+                                  Enter password to confirm
                                 </Label>
                                 <Input
                                   id="complete-password"
                                   type="password"
                                   value={completePassword}
-                                  onChange={(e) => setCompletePassword(e.target.value)}
+                                  onChange={(e) =>
+                                    setCompletePassword(e.target.value)
+                                  }
                                   className="border-slate-600 bg-slate-800/50 text-slate-100"
                                   placeholder="Enter password..."
                                   disabled={isCompleting}
                                 />
                                 {completePasswordError && (
-                                  <p className="text-sm text-red-400">{completePasswordError}</p>
+                                  <p className="text-sm text-red-400">
+                                    {completePasswordError}
+                                  </p>
                                 )}
                               </div>
                               <div className="space-y-2">
