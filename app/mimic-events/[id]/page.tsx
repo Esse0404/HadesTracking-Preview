@@ -456,43 +456,60 @@ export default function MimicEventDetailPage({
               {mimics.map((mimic) => (
                 <div
                   key={`ranking-${mimic}`}
-                  className="rounded-lg border border-orange-500/30 bg-slate-900/50 px-4 py-3 text-center"
+                  className="rounded-lg border border-orange-500/30 bg-slate-900/50 px-4 py-3 flex flex-col"
                 >
-                  <p className="text-xs uppercase tracking-wide text-slate-400 font-semibold">
-                    {mimic}
-                  </p>
-                  <p className="text-2xl font-bold text-orange-200">
-                    {rankings[mimic] ? `#${rankings[mimic]}` : "—"}
-                  </p>
+                  {/* Header con immagine e nome centrato */}
+                  <div className="flex items-center justify-center gap-2 mb-2">
+                    <Image
+                      src={`/assetsoul/${mimic}.webp`}
+                      alt={mimic}
+                      width={24}
+                      height={24}
+                      className="rounded"
+                    />
+                    <p className="text-sm uppercase tracking-wide text-slate-300 font-semibold">
+                      {mimic}
+                    </p>
+                  </div>
+
+                  {/* Linea di separazione orizzontale */}
+                  <div className="w-full h-px bg-slate-500 mb-3"></div>
+
+                  {/* Sezione inferiore divisa verticalmente */}
+                  <div className="flex flex-1">
+                    {/* Lato sinistro: Rank */}
+                    <div className="flex-1 text-center">
+                      <p className="text-xs text-slate-400 font-semibold mb-1">
+                        Rank
+                      </p>
+                      <p className="text-lg font-bold text-orange-200">
+                        {rankings[mimic] ? `#${rankings[mimic]}` : "—"}
+                      </p>
+                    </div>
+
+                    {/* Linea di separazione verticale */}
+                    <div className="w-px bg-slate-500 mx-2"></div>
+
+                    {/* Lato destro: Top 10 Total */}
+                    <div className="flex-1 text-center">
+                      <p className="text-xs text-slate-400 font-semibold mb-1">
+                        Top 10 Total
+                      </p>
+                      <p className="text-lg font-bold text-slate-100">
+                        {formatNumber(Math.round(top10Totals[mimic] || 0))}
+                      </p>
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
 
-            {/* Top 10 Totals Sum for Active Mimic */}
-            {activeMimicTab && (
-              <div className="mb-6 flex gap-4 flex-wrap">
-                <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-slate-700/50 border-2 border-orange-500/50">
-                  <Image
-                    src={`/assetsoul/${activeMimicTab}.webp`}
-                    alt={activeMimicTab}
-                    width={32}
-                    height={32}
-                    className="rounded"
-                  />
-                  <div>
-                    <div className="text-xs text-slate-400 font-semibold">
-                      Top 10 Total
-                    </div>
-                    <div className="text-lg font-bold text-slate-100">
-                      {formatNumber(Math.round(top10Totals[activeMimicTab] || 0))}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            )}
-
             {/* Tabs for Mimics */}
-            <Tabs value={activeMimicTab} onValueChange={setActiveMimicTab} className="w-full">
+            <Tabs
+              value={activeMimicTab}
+              onValueChange={setActiveMimicTab}
+              className="w-full"
+            >
               <TabsList className="grid w-full grid-cols-3 bg-slate-800/50">
                 {mimics.map((mimic) => (
                   <TabsTrigger
@@ -517,158 +534,174 @@ export default function MimicEventDetailPage({
                   {/* Table for this mimic */}
                   <div className="overflow-x-auto rounded-lg border border-slate-700">
                     <table className="w-full border-collapse">
-                <thead>
-                  <tr className="bg-slate-800/80">
-                    <th className="p-4 text-left text-slate-200 font-bold sticky left-0 bg-slate-800/95 border-r border-slate-600 z-10 max-w-[200px]">
-                      Player
-                    </th>
-                    {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => (
-                      <th
-                        key={day}
-                        className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50"
-                      >
-                        <div className="flex items-center justify-center gap-2">
-                          <span>Day {day}</span>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => {
-                              setSelectedDay(day);
-                              setDialogOpen(true);
-                            }}
-                            className="h-6 w-6 p-0 hover:bg-slate-700"
-                          >
-                            <Edit2 className="h-3 w-3 cursor-pointer" />
-                          </Button>
-                        </div>
-                      </th>
-                    ))}
-                    <th className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50">
-                      Total
-                    </th>
-                    <th className="p-3 text-center text-slate-200 font-bold">
-                      Avg
-                    </th>
-                  </tr>
-                  <tr className="bg-slate-800/30">
-                    <th className="sticky left-0 bg-slate-800/90 border-r border-slate-600 max-w-[200px]"></th>
-                    {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => (
-                      <th
-                        key={`${day}-${mimic}`}
-                        className="p-2 text-center text-xs text-slate-400 border-r border-slate-700/50"
-                      >
-                        <Image
-                          src={`/assetsoul/${mimic}.webp`}
-                          alt={mimic}
-                          width={24}
-                          height={24}
-                          className="mx-auto rounded"
-                        />
-                      </th>
-                    ))}
-                    <th className="p-2 text-center text-xs text-slate-400 border-r border-slate-700/50">
-                      <Image
-                        src={`/assetsoul/${mimic}.webp`}
-                        alt={mimic}
-                        width={24}
-                        height={24}
-                        className="mx-auto rounded"
-                      />
-                    </th>
-                    <th className="p-2 text-center text-xs text-slate-400">
-                      Avg
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {sortedMembers.map((member, index) => {
-                    const playerData = playerDataMap.get(member.id);
-                    if (!playerData) return null;
-                    return (
-                      <tr
-                        key={member.id}
-                        className={`hover:bg-slate-800/40 transition-colors ${
-                          index % 2 === 0
-                            ? "bg-slate-900/20"
-                            : "bg-slate-900/10"
-                        }`}
-                      >
-                        <td className="p-4 sticky left-0 bg-slate-900/95 border-r border-slate-600 font-semibold text-slate-100 max-w-[200px]">
-                          <div className="flex items-center gap-2 min-w-0">
-                            {member.avatar_url && (
-                              <Image
-                                src={member.avatar_url}
-                                alt={member.name}
-                                width={28}
-                                height={28}
-                                className="rounded-full border border-slate-600 flex-shrink-0"
-                              />
-                            )}
-                            <span className="truncate">{member.name}</span>
-                          </div>
-                        </td>
-                        {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => {
-                          const score = getScore(playerData, day, mimic);
-                          const editKey = `${member.id}-${day}-${mimic}`;
-                          const isEditing = editing === editKey;
-                          const isMax =
-                            score &&
-                            playerData.max[mimic] &&
-                            Number(score) === playerData.max[mimic];
-
+                      <thead>
+                        <tr className="bg-slate-800/80">
+                          <th className="p-4 text-left text-slate-200 font-bold sticky left-0 bg-slate-800/95 border-r border-slate-600 z-10 max-w-[200px]">
+                            Player
+                          </th>
+                          {Array.from({ length: 7 }, (_, i) => i + 1).map(
+                            (day) => (
+                              <th
+                                key={day}
+                                className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50"
+                              >
+                                <div className="flex items-center justify-center gap-2">
+                                  <span>Day {day}</span>
+                                  <Button
+                                    size="sm"
+                                    variant="ghost"
+                                    onClick={() => {
+                                      setSelectedDay(day);
+                                      setDialogOpen(true);
+                                    }}
+                                    className="h-6 w-6 p-0 hover:bg-slate-700"
+                                  >
+                                    <Edit2 className="h-3 w-3 cursor-pointer" />
+                                  </Button>
+                                </div>
+                              </th>
+                            )
+                          )}
+                          <th className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50">
+                            Total
+                          </th>
+                          <th className="p-3 text-center text-slate-200 font-bold">
+                            Avg 7d
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {sortedMembers.map((member, index) => {
+                          const playerData = playerDataMap.get(member.id);
+                          if (!playerData) return null;
                           return (
-                            <td
-                              key={`${day}-${mimic}`}
-                              className={`p-3 border-r border-slate-700/50 text-center ${
-                                isMax ? "bg-green-500/30 font-bold" : ""
+                            <tr
+                              key={member.id}
+                              className={`hover:bg-slate-800/40 transition-colors ${
+                                index % 2 === 0
+                                  ? "bg-slate-900/20"
+                                  : "bg-slate-900/10"
+                              } ${
+                                index === 9 ? "border-b border-red-500" : ""
                               }`}
                             >
-                              {isEditing ? (
-                                <Input
-                                  type="text"
-                                  value={editValue}
-                                  onChange={(e) =>
-                                    handleEditValueChange(e.target.value)
-                                  }
-                                  onBlur={() =>
-                                    handleSave(member.id, day, mimic)
-                                  }
-                                  onKeyDown={(e) => {
-                                    if (e.key === "Enter") {
-                                      handleSave(member.id, day, mimic);
-                                    }
-                                  }}
-                                  autoFocus
-                                  className="w-32 mx-auto border-slate-600 bg-slate-800/50 text-slate-100"
-                                />
-                              ) : (
-                                <div
-                                  onClick={() =>
-                                    handleEdit(member.id, day, mimic, score)
-                                  }
-                                  className="cursor-pointer hover:bg-slate-800/50 px-2 py-1 rounded text-slate-100"
-                                >
-                                  {score ? formatNumber(score) : "—"}
+                              <td className="p-4 sticky left-0 bg-slate-900/95 border-r border-slate-600 font-semibold text-slate-100 max-w-[200px]">
+                                <div className="flex items-center gap-2 min-w-0">
+                                  <span className="text-green-400 font-bold text-sm flex-shrink-0 w-8">
+                                    #{index + 1}
+                                  </span>
+                                  {member.avatar_url && (
+                                    <Image
+                                      src={member.avatar_url}
+                                      alt={member.name}
+                                      width={28}
+                                      height={28}
+                                      className="rounded-full border border-slate-600 flex-shrink-0"
+                                    />
+                                  )}
+                                  <span className="truncate">
+                                    {member.name}
+                                  </span>
                                 </div>
+                              </td>
+                              {Array.from({ length: 7 }, (_, i) => i + 1).map(
+                                (day) => {
+                                  const score = getScore(
+                                    playerData,
+                                    day,
+                                    mimic
+                                  );
+                                  const editKey = `${member.id}-${day}-${mimic}`;
+                                  const isEditing = editing === editKey;
+                                  const isMax =
+                                    score &&
+                                    playerData.max[mimic] &&
+                                    Number(score) === playerData.max[mimic];
+
+                                  return (
+                                    <td
+                                      key={`${day}-${mimic}`}
+                                      className={`p-3 border-r border-slate-700/50 text-center ${
+                                        isMax ? "bg-green-500/30 font-bold" : ""
+                                      }`}
+                                    >
+                                      {isEditing ? (
+                                        <Input
+                                          type="text"
+                                          value={editValue}
+                                          onChange={(e) =>
+                                            handleEditValueChange(
+                                              e.target.value
+                                            )
+                                          }
+                                          onBlur={() =>
+                                            handleSave(member.id, day, mimic)
+                                          }
+                                          onKeyDown={(e) => {
+                                            if (e.key === "Enter") {
+                                              handleSave(member.id, day, mimic);
+                                            }
+                                          }}
+                                          autoFocus
+                                          className="w-32 mx-auto border-slate-600 bg-slate-800/50 text-slate-100"
+                                        />
+                                      ) : (
+                                        <div
+                                          onClick={() =>
+                                            handleEdit(
+                                              member.id,
+                                              day,
+                                              mimic,
+                                              score
+                                            )
+                                          }
+                                          className="cursor-pointer hover:bg-slate-800/50 px-2 py-1 rounded text-slate-100"
+                                        >
+                                          {score ? formatNumber(score) : "—"}
+                                        </div>
+                                      )}
+                                    </td>
+                                  );
+                                }
                               )}
-                            </td>
+                              <td className="p-3 text-center text-slate-100 font-bold text-xl border-r border-slate-700/50">
+                                {formatNumber(
+                                  Math.round(playerData.total[mimic] || 0)
+                                )}
+                              </td>
+                              <td className="p-3 text-center text-slate-100 font-bold text-lg">
+                                {(() => {
+                                  // Count days with actual scores (> 0)
+                                  const daysWithScores = Array.from(
+                                    { length: 7 },
+                                    (_, i) => i + 1
+                                  ).filter((day) => {
+                                    const score = getScore(
+                                      playerData,
+                                      day,
+                                      mimic
+                                    );
+                                    return (
+                                      score && parseInt(score.toString()) > 0
+                                    );
+                                  }).length;
+
+                                  const avg =
+                                    daysWithScores > 0
+                                      ? Math.round(
+                                          (playerData.total[mimic] || 0) /
+                                            daysWithScores
+                                        )
+                                      : 0;
+
+                                  return formatNumber(avg);
+                                })()}
+                              </td>
+                            </tr>
                           );
                         })}
-                        <td className="p-3 text-center text-slate-100 font-bold text-xl border-r border-slate-700/50">
-                          {formatNumber(
-                            Math.round(playerData.total[mimic] || 0)
-                          )}
-                        </td>
-                        <td className="p-3 text-center text-slate-100 font-bold text-lg">
-                          {formatNumber(
-                            Math.round((playerData.total[mimic] || 0) / 7)
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                      </tbody>
+                    </table>
                   </div>
                 </TabsContent>
               ))}
