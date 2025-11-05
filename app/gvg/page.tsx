@@ -312,9 +312,7 @@ export default async function GvgPage() {
                     <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
                       Guild War (GVG)
                     </h1>
-                    <p className="mt-1 text-slate-300">
-                      Track guild battles and victories
-                    </p>
+                    <p className="mt-1 text-slate-300">Track guild battles</p>
                   </div>
                   <Link href="/gvg/create">
                     <Button className="bg-slate-600 hover:bg-slate-700 cursor-pointer w-full md:w-auto">
@@ -345,7 +343,7 @@ export default async function GvgPage() {
                           {rankingDelta > 0 ? "Improved" : "Dropped"}{" "}
                           {Math.abs(rankingDelta)}{" "}
                           {Math.abs(rankingDelta) === 1 ? "place" : "places"}
-                      </p>
+                        </p>
                       ) : previousRanking ? (
                         <p className="text-xs text-slate-400">
                           Unchanged from previous war
@@ -377,20 +375,20 @@ export default async function GvgPage() {
                       Losses
                     </p>
                     <p className="text-xl xl:text-2xl font-bold text-red-400">
-                        {resultsTotals.losses}
-                      </p>
-                </CardContent>
-              </Card>
+                      {resultsTotals.losses}
+                    </p>
+                  </CardContent>
+                </Card>
                 <Card className="border-slate-500/30 bg-slate-900/60 backdrop-blur text-center flex-1 min-w-[110px] xl:flex-[0_0_260px] xl:h-full">
                   <CardContent className="py-3 flex flex-col items-center justify-center gap-1 h-full">
                     <p className="text-xs uppercase tracking-wide text-slate-300 font-semibold">
                       Draws
                     </p>
                     <p className="text-xl xl:text-2xl font-bold text-slate-200">
-                        {resultsTotals.draws}
-                      </p>
-                </CardContent>
-              </Card>
+                      {resultsTotals.draws}
+                    </p>
+                  </CardContent>
+                </Card>
               </div>
             </div>
 

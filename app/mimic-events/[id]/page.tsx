@@ -480,7 +480,7 @@ export default function MimicEventDetailPage({
                     {/* Lato sinistro: Rank */}
                     <div className="flex-1 text-center">
                       <p className="text-xs text-slate-400 font-semibold mb-1">
-                        Rank
+                        Guild Rank
                       </p>
                       <p className="text-lg font-bold text-orange-200">
                         {rankings[mimic] ? `#${rankings[mimic]}` : "—"}
@@ -493,7 +493,7 @@ export default function MimicEventDetailPage({
                     {/* Lato destro: Top 10 Total */}
                     <div className="flex-1 text-center">
                       <p className="text-xs text-slate-400 font-semibold mb-1">
-                        Top 10 Total
+                        Guild Total DMG
                       </p>
                       <p className="text-lg font-bold text-slate-100">
                         {formatNumber(Math.round(top10Totals[mimic] || 0))}
