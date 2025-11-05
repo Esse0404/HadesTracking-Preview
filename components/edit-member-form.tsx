@@ -99,10 +99,18 @@ interface Member {
 
 export function EditMemberForm({ member }: { member: Member }) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deletePasswordError, setDeletePasswordError] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
   const router = useRouter();
+
+  // Reset delete password when dialog closes
+  const resetDeleteState = () => {
+    setDeletePassword("");
+    setDeletePasswordError("");
+  };
 
   // Get progress data, handling both array and single object cases
   const getProgressData = () => {
@@ -208,15 +216,24 @@ export function EditMemberForm({ member }: { member: Member }) {
 
   const handleDelete = async () => {
     setIsDeleting(true);
+    setDeletePasswordError("");
 
     try {
       const response = await fetch(`/api/members?id=${member.id}`, {
         method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          password: deletePassword,
+        }),
       });
 
       if (response.ok) {
         router.push("/dashboard");
         router.refresh();
+      } else if (response.status === 403) {
+        setDeletePasswordError("Incorrect password");
       } else {
         alert("Error deleting member");
       }
@@ -482,7 +499,7 @@ export function EditMemberForm({ member }: { member: Member }) {
               Update member info and progress
             </CardDescription>
           </div>
-          <AlertDialog>
+          <AlertDialog onOpenChange={(open) => !open && resetDeleteState()}>
             <AlertDialogTrigger asChild>
               <Button
                 variant="outline"
@@ -497,21 +514,43 @@ export function EditMemberForm({ member }: { member: Member }) {
             <AlertDialogContent className="border-slate-700/50 bg-slate-900">
               <AlertDialogHeader>
                 <AlertDialogTitle className="text-slate-100">
-                  Are you sure?
+                  Confirm Deletion
                 </AlertDialogTitle>
                 <AlertDialogDescription className="text-slate-400">
                   This action cannot be undone. All progress for {member.name}{" "}
                   will be permanently deleted.
                 </AlertDialogDescription>
               </AlertDialogHeader>
+              <div className="py-4">
+                <Label htmlFor="delete-password" className="text-slate-200">
+                  Enter password to confirm
+                </Label>
+                <Input
+                  id="delete-password"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  className="mt-2 border-slate-600 bg-slate-800/50 text-slate-100"
+                  placeholder="Enter password..."
+                  disabled={isDeleting}
+                />
+                {deletePasswordError && (
+                  <p className="mt-2 text-sm text-red-400">
+                    {deletePasswordError}
+                  </p>
+                )}
+              </div>
               <AlertDialogFooter>
-                <AlertDialogCancel className="border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700">
+                <AlertDialogCancel
+                  className="border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700"
+                  disabled={isDeleting}
+                >
                   Cancel
                 </AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleDelete}
-                  className="bg-slate-600 hover:bg-slate-700"
-                  disabled={isDeleting}
+                  className="bg-red-600 hover:bg-red-700"
+                  disabled={isDeleting || !deletePassword}
                 >
                   {isDeleting ? "Deleting..." : "Delete"}
                 </AlertDialogAction>
@@ -1104,13 +1143,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
-                    src="/assetsoul/relics/agi1.webp"
-                    alt="AGI 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                    <Image
+                      src="/assetsoul/relics/agi1.webp"
+                      alt="AGI 1"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Agility 1 (0-60)
                   </Label>
                   <Input
@@ -1132,13 +1171,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
-                    src="/assetsoul/relics/agi2.webp"
-                    alt="AGI 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                    <Image
+                      src="/assetsoul/relics/agi2.webp"
+                      alt="AGI 2"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Agility 2 (0-60)
                   </Label>
                   <Input
@@ -1160,13 +1199,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/agi3.webp"
                       alt="AGI 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Agility 3 (0-60)
                   </Label>
                   <Input
@@ -1188,13 +1227,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/agi4.webp"
                       alt="AGI 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Agility 4 (0-60)
                   </Label>
                   <Input
@@ -1218,13 +1257,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/int1.webp"
                       alt="INT 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Intelligence 1 (0-60)
                   </Label>
                   <Input
@@ -1246,13 +1285,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/int2.webp"
                       alt="INT 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Intelligence 2 (0-60)
                   </Label>
                   <Input
@@ -1274,13 +1313,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/int3.webp"
                       alt="INT 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Intelligence 3 (0-60)
                   </Label>
                   <Input
@@ -1302,13 +1341,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/int4.webp"
                       alt="INT 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Intelligence 4 (0-60)
                   </Label>
                   <Input
@@ -1332,13 +1371,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/str1.webp"
                       alt="STR 1"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Strength 1 (0-60)
                   </Label>
                   <Input
@@ -1360,13 +1399,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
+                    <Image
                       src="/assetsoul/relics/str2.webp"
                       alt="STR 2"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Strength 2 (0-60)
                   </Label>
                   <Input
@@ -1388,13 +1427,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
-                    src="/assetsoul/relics/str3.webp"
-                    alt="STR 3"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                    <Image
+                      src="/assetsoul/relics/str3.webp"
+                      alt="STR 3"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Strength 3 (0-60)
                   </Label>
                   <Input
@@ -1416,13 +1455,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                  <Image
-                    src="/assetsoul/relics/str4.webp"
-                    alt="STR 4"
-                    width={20}
-                    height={20}
-                    className="rounded"
-                  />
+                    <Image
+                      src="/assetsoul/relics/str4.webp"
+                      alt="STR 4"
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
                     Strength 4 (0-60)
                   </Label>
                   <Input

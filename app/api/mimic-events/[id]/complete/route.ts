@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 
 interface CompleteRequestBody {
   rankings?: Record<string, number>;
+  password?: string;
 }
 
 export async function POST(
@@ -13,8 +14,26 @@ export async function POST(
     const { id } = await params;
     const supabase = await createClient();
 
-    const body = (await request.json().catch(() => ({}))) as CompleteRequestBody;
+    const body = (await request
+      .json()
+      .catch(() => ({}))) as CompleteRequestBody;
     const rankings = body.rankings || {};
+    const password = body.password;
+
+    // Verify password - must be set in environment variables
+    const requiredPassword = process.env.DELETE_PASSWORD;
+    if (!requiredPassword) {
+      return NextResponse.json(
+        { error: "Server configuration error" },
+        { status: 500 }
+      );
+    }
+    if (!password || password !== requiredPassword) {
+      return NextResponse.json(
+        { error: "Incorrect password" },
+        { status: 403 }
+      );
+    }
 
     // Ensure event exists to know mimic names
     const { data: event, error: eventError } = await supabase
@@ -84,7 +103,10 @@ export async function POST(
 
     return NextResponse.json({
       success: true,
-      rankings: upsertPayload.map(({ mimic_name, rank }) => ({ mimic_name, rank })),
+      rankings: upsertPayload.map(({ mimic_name, rank }) => ({
+        mimic_name,
+        rank,
+      })),
     });
   } catch (error: any) {
     console.error("[MimicEvents] Error completing event:", error);
@@ -94,4 +116,3 @@ export async function POST(
     );
   }
 }
-

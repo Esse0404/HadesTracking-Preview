@@ -73,10 +73,18 @@ export default function GvgEventDetailPage({
   const [currentRanking, setCurrentRanking] = useState<number | null>(null);
   const [rankInput, setRankInput] = useState("");
   const [rankError, setRankError] = useState("");
+  const [completePassword, setCompletePassword] = useState("");
+  const [completePasswordError, setCompletePasswordError] = useState("");
 
   useEffect(() => {
     loadData();
   }, []);
+
+  // Reset complete password when dialog closes
+  const resetCompleteState = () => {
+    setCompletePassword("");
+    setCompletePasswordError("");
+  };
 
   useEffect(() => {
     if (showCompleteDialog) {
@@ -87,6 +95,7 @@ export default function GvgEventDetailPage({
     } else {
       setRankInput("");
       setRankError("");
+      resetCompleteState();
     }
   }, [showCompleteDialog, currentRanking]);
 
@@ -374,13 +383,17 @@ export default function GvgEventDetailPage({
     }
 
     setRankError("");
+    setCompletePasswordError("");
     setIsCompleting(true);
 
     try {
       const response = await fetch(`/api/gvg-events/${event.id}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rank: parsedRank }),
+        body: JSON.stringify({
+          rank: parsedRank,
+          password: completePassword
+        }),
       });
 
       const data = await response.json();
@@ -388,6 +401,8 @@ export default function GvgEventDetailPage({
       if (response.ok) {
         setShowCompleteDialog(false);
         router.push("/gvg");
+      } else if (response.status === 403) {
+        setCompletePasswordError("Incorrect password");
       } else {
         if (data?.error) {
           setRankError(data.error);
@@ -517,7 +532,10 @@ export default function GvgEventDetailPage({
                       </Button>
                       <AlertDialog
                         open={showCompleteDialog}
-                        onOpenChange={setShowCompleteDialog}
+                        onOpenChange={(open) => {
+                          setShowCompleteDialog(open);
+                          if (!open) resetCompleteState();
+                        }}
                       >
                         <AlertDialogContent className="bg-slate-900 border-slate-700">
                           <AlertDialogHeader>
@@ -530,7 +548,24 @@ export default function GvgEventDetailPage({
                               calculate the battlefield winners and overall
                               result.
                             </AlertDialogDescription>
-                            <div className="space-y-3 pt-3">
+                            <div className="space-y-4 pt-3">
+                              <div className="space-y-2">
+                                <Label htmlFor="complete-password" className="text-slate-200">
+                                  Enter password to confirm completion:
+                                </Label>
+                                <Input
+                                  id="complete-password"
+                                  type="password"
+                                  value={completePassword}
+                                  onChange={(e) => setCompletePassword(e.target.value)}
+                                  className="border-slate-600 bg-slate-800/50 text-slate-100"
+                                  placeholder="Enter password..."
+                                  disabled={isCompleting}
+                                />
+                                {completePasswordError && (
+                                  <p className="text-sm text-red-400">{completePasswordError}</p>
+                                )}
+                              </div>
                               <div className="space-y-2">
                                 <Label
                                   htmlFor="gvg-ranking-input"
@@ -570,7 +605,7 @@ export default function GvgEventDetailPage({
                             </AlertDialogCancel>
                             <AlertDialogAction
                               onClick={handleCompleteBattle}
-                              disabled={isCompleting}
+                              disabled={isCompleting || !completePassword}
                               className="bg-green-600 hover:bg-green-700 text-white"
                             >
                               {isCompleting ? "Completing..." : "Complete"}

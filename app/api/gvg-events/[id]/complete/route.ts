@@ -11,6 +11,23 @@ export async function POST(
 
     try {
       const body = await request.json();
+      const password = body.password;
+
+      // Verify password - must be set in environment variables
+      const requiredPassword = process.env.DELETE_PASSWORD;
+      if (!requiredPassword) {
+        return NextResponse.json(
+          { error: "Server configuration error" },
+          { status: 500 }
+        );
+      }
+      if (!password || password !== requiredPassword) {
+        return NextResponse.json(
+          { error: "Incorrect password" },
+          { status: 403 }
+        );
+      }
+
       if (body && body.rank !== undefined && body.rank !== null) {
         const parsed = parseInt(body.rank, 10);
         if (!Number.isNaN(parsed) && parsed > 0) {

@@ -83,6 +83,8 @@ export default function MimicEventDetailPage({
   const [rankError, setRankError] = useState("");
   const [isCompleting, setIsCompleting] = useState(false);
   const [activeMimicTab, setActiveMimicTab] = useState<string>("");
+  const [completePassword, setCompletePassword] = useState("");
+  const [completePasswordError, setCompletePasswordError] = useState("");
 
   useEffect(() => {
     loadData();
@@ -110,6 +112,12 @@ export default function MimicEventDetailPage({
       setActiveMimicTab(event.mimic1);
     }
   }, [event, activeMimicTab]);
+
+  // Reset complete password when dialog closes
+  const resetCompleteState = () => {
+    setCompletePassword("");
+    setCompletePasswordError("");
+  };
 
   const loadData = async () => {
     try {
@@ -362,19 +370,25 @@ export default function MimicEventDetailPage({
     }
 
     setRankError("");
+    setCompletePasswordError("");
     setIsCompleting(true);
 
     try {
       const response = await fetch(`/api/mimic-events/${event.id}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ rankings: ranksPayload }),
+        body: JSON.stringify({
+          rankings: ranksPayload,
+          password: completePassword,
+        }),
       });
 
       const data = await response.json();
 
       if (!response.ok) {
-        if (data?.error) {
+        if (response.status === 403) {
+          setCompletePasswordError("Incorrect password");
+        } else if (data?.error) {
           setRankError(data.error);
         } else {
           setRankError("Unable to complete event. Try again.");
@@ -724,7 +738,10 @@ export default function MimicEventDetailPage({
             {event && (
               <AlertDialog
                 open={completeDialogOpen}
-                onOpenChange={setCompleteDialogOpen}
+                onOpenChange={(open) => {
+                  setCompleteDialogOpen(open);
+                  if (!open) resetCompleteState();
+                }}
               >
                 <AlertDialogContent className="bg-slate-900 border border-slate-700">
                   <AlertDialogHeader>
@@ -735,32 +752,56 @@ export default function MimicEventDetailPage({
                       Enter the ranking achieved for each mimic to mark this
                       event as completed.
                     </AlertDialogDescription>
-                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                      {mimics.map((mimic) => (
-                        <div key={`complete-${mimic}`} className="space-y-2">
-                          <Label
-                            htmlFor={`rank-${mimic}`}
-                            className="text-slate-200 text-sm"
-                          >
-                            {mimic.toUpperCase()}
-                          </Label>
-                          <Input
-                            id={`rank-${mimic}`}
-                            type="number"
-                            min={1}
-                            value={rankInputs[mimic] || ""}
-                            onChange={(e) =>
-                              setRankInputs((prev) => ({
-                                ...prev,
-                                [mimic]: e.target.value,
-                              }))
-                            }
-                            disabled={isCompleting}
-                            placeholder="Enter rank"
-                            className="border-slate-600 bg-slate-800/60 text-slate-100"
-                          />
-                        </div>
-                      ))}
+                    <div className="mt-4 space-y-4">
+                      <div className="space-y-2">
+                        <Label
+                          htmlFor="complete-password"
+                          className="text-slate-200"
+                        >
+                          Enter password to confirm completion:
+                        </Label>
+                        <Input
+                          id="complete-password"
+                          type="password"
+                          value={completePassword}
+                          onChange={(e) => setCompletePassword(e.target.value)}
+                          className="border-slate-600 bg-slate-800/50 text-slate-100"
+                          placeholder="Enter password..."
+                          disabled={isCompleting}
+                        />
+                        {completePasswordError && (
+                          <p className="text-sm text-red-400">
+                            {completePasswordError}
+                          </p>
+                        )}
+                      </div>
+                      <div className="grid gap-3 sm:grid-cols-3">
+                        {mimics.map((mimic) => (
+                          <div key={`complete-${mimic}`} className="space-y-2">
+                            <Label
+                              htmlFor={`rank-${mimic}`}
+                              className="text-slate-200 text-sm"
+                            >
+                              {mimic.toUpperCase()}
+                            </Label>
+                            <Input
+                              id={`rank-${mimic}`}
+                              type="number"
+                              min={1}
+                              value={rankInputs[mimic] || ""}
+                              onChange={(e) =>
+                                setRankInputs((prev) => ({
+                                  ...prev,
+                                  [mimic]: e.target.value,
+                                }))
+                              }
+                              disabled={isCompleting}
+                              placeholder="Enter rank"
+                              className="border-slate-600 bg-slate-800/60 text-slate-100"
+                            />
+                          </div>
+                        ))}
+                      </div>
                     </div>
                     {rankError && (
                       <p className="text-sm text-red-400 font-semibold mt-2">
@@ -777,7 +818,7 @@ export default function MimicEventDetailPage({
                     </AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleCompleteEvent}
-                      disabled={isCompleting}
+                      disabled={isCompleting || !completePassword}
                       className="bg-orange-600 hover:bg-orange-500 text-white"
                     >
                       {isCompleting ? "Completing..." : "Complete"}

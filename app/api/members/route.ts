@@ -144,11 +144,28 @@ export async function DELETE(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const memberId = searchParams.get("id");
+    const body = await request.json();
+    const { password } = body;
 
     if (!memberId) {
       return NextResponse.json(
         { error: "Member ID is required" },
         { status: 400 }
+      );
+    }
+
+    // Verify password - must be set in environment variables
+    const requiredPassword = process.env.DELETE_PASSWORD;
+    if (!requiredPassword) {
+      return NextResponse.json(
+        { error: "Server configuration error" },
+        { status: 500 }
+      );
+    }
+    if (!password || password !== requiredPassword) {
+      return NextResponse.json(
+        { error: "Incorrect password" },
+        { status: 403 }
       );
     }
 
