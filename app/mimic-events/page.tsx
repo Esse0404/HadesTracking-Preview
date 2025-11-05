@@ -37,8 +37,8 @@ export default async function MimicEventsPage() {
   const [{ data: events, error }, { data: rankingsData, error: rankingsError }] =
     await Promise.all([
       supabase
-        .from("mimic_events")
-        .select("*")
+    .from("mimic_events")
+    .select("*")
         .order("created_at", { ascending: false }),
       supabase
         .from("mimic_event_rankings")
@@ -107,12 +107,12 @@ export default async function MimicEventsPage() {
           <div className="max-w-[1400px] mx-auto">
             <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-stretch md:justify-between">
               <div className="flex flex-col justify-between">
-                <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
-                  Mimic Events
-                </h1>
+                  <h1 className="text-3xl md:text-4xl font-bold text-slate-100">
+                    Mimic Events
+                  </h1>
                 <p className="text-slate-300">
-                  Track monthly mimic events and daily scores
-                </p>
+                    Track monthly mimic events and daily scores
+                  </p>
               </div>
               <div className="flex items-center gap-3 md:self-stretch">
                 <div className="h-full rounded-lg border border-green-500/50 bg-slate-900/60 backdrop-blur px-4 py-3 flex flex-col justify-center min-w-[170px]">
@@ -151,51 +151,51 @@ export default async function MimicEventsPage() {
                     }, {});
 
                     return (
-                      <Card
-                        key={event.id}
-                        className="border-orange-600 bg-slate-900/50 backdrop-blur hover:bg-slate-800/50 transition-colors cursor-pointer"
-                      >
-                        <Link href={`/mimic-events/${event.id}`}>
-                          <CardHeader>
-                            <div className="flex items-center justify-between">
-                              <CardTitle className="text-xl text-slate-100">
+                  <Card
+                    key={event.id}
+                    className="border-orange-600 bg-slate-900/50 backdrop-blur hover:bg-slate-800/50 transition-colors cursor-pointer"
+                  >
+                    <Link href={`/mimic-events/${event.id}`}>
+                      <CardHeader>
+                        <div className="flex items-center justify-between">
+                          <CardTitle className="text-xl text-slate-100">
                                 {new Date(event.date_start).toLocaleDateString("en-US", {
-                                  month: "long",
-                                  year: "numeric",
+                                month: "long",
+                                year: "numeric",
                                 })}
-                              </CardTitle>
-                              {event.is_active && (
-                                <span className="px-2 py-1 text-xs font-bold text-red-400 bg-red-400/10 rounded">
-                                  ACTIVE
-                                </span>
-                              )}
-                            </div>
-                            <CardDescription className="text-slate-400">
-                              <Calendar className="inline h-4 w-4 mr-1" />
+                          </CardTitle>
+                          {event.is_active && (
+                            <span className="px-2 py-1 text-xs font-bold text-red-400 bg-red-400/10 rounded">
+                              ACTIVE
+                            </span>
+                          )}
+                        </div>
+                        <CardDescription className="text-slate-400">
+                          <Calendar className="inline h-4 w-4 mr-1" />
                               {new Date(event.date_start).toLocaleDateString()} - {new Date(event.date_end).toLocaleDateString()}
-                            </CardDescription>
-                          </CardHeader>
+                        </CardDescription>
+                      </CardHeader>
                           <CardContent className="space-y-4">
                             <div className="flex items-center gap-2 pt-1">
                               {mimicsForEvent.map((mimic) => {
-                                const isActive = mimicColors.includes(mimic);
-                                return (
-                                  <div key={mimic} className="relative">
-                                    {isActive ? (
-                                      <Image
-                                        src={`/assetsoul/${mimic}.webp`}
-                                        alt={mimic}
-                                        width={64}
-                                        height={64}
-                                        className="rounded-lg"
-                                      />
-                                    ) : (
-                                      <div className="w-16 h-16 rounded-lg bg-slate-700/30 opacity-50 flex items-center justify-center">
+                              const isActive = mimicColors.includes(mimic);
+                              return (
+                                <div key={mimic} className="relative">
+                                  {isActive ? (
+                                    <Image
+                                      src={`/assetsoul/${mimic}.webp`}
+                                      alt={mimic}
+                                      width={64}
+                                      height={64}
+                                      className="rounded-lg"
+                                    />
+                                  ) : (
+                                    <div className="w-16 h-16 rounded-lg bg-slate-700/30 opacity-50 flex items-center justify-center">
                                         <span className="text-xs text-slate-500">?</span>
-                                      </div>
-                                    )}
-                                  </div>
-                                );
+                                    </div>
+                                  )}
+                                </div>
+                              );
                               })}
                             </div>
                             <div>
@@ -218,13 +218,13 @@ export default async function MimicEventsPage() {
                                 </div>
                               ))}
                               </div>
-                            </div>
-                          </CardContent>
-                        </Link>
-                      </Card>
+                        </div>
+                      </CardContent>
+                    </Link>
+                  </Card>
                     );
                   })}
-                </div>
+              </div>
             ) : (
               <Card className="border-slate-700/50 bg-slate-900/50 backdrop-blur">
                 <CardContent className="py-12 text-center">

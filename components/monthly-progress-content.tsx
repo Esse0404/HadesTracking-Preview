@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -39,6 +39,38 @@ const ARTIFACTS = [
   "tome_of_the_sun",
   "turbulent_lamp_of_wrath",
 ];
+
+const initializeArtifactCounts = (
+  artifacts?: Record<string, number>
+): Record<string, number> => {
+  const initial: Record<string, number> = {};
+  ARTIFACTS.forEach((artifact) => {
+    initial[artifact] = artifacts?.[artifact] ?? 0;
+  });
+  return initial;
+};
+
+const artifactsAreEqual = (
+  a: Record<string, number>,
+  b: Record<string, number>
+) => {
+  for (const artifact of ARTIFACTS) {
+    if ((a[artifact] ?? 0) !== (b[artifact] ?? 0)) {
+      return false;
+    }
+  }
+  return true;
+};
+
+const deriveArtifacts = (
+  progress: { artifacts?: Record<string, number> } | null,
+  fallback: Record<string, number>
+) => {
+  if (progress?.artifacts) {
+    return initializeArtifactCounts(progress.artifacts);
+  }
+  return initializeArtifactCounts(fallback);
+};
 
 interface Member {
   id: string;
@@ -92,12 +124,14 @@ interface MonthlyProgressContentProps {
   members: Member[];
   currentYear: number;
   currentMonth: number;
+  baselineArtifacts: Record<string, Record<string, number>>;
 }
 
 export function MonthlyProgressContent({
   members,
   currentYear,
   currentMonth,
+  baselineArtifacts,
 }: MonthlyProgressContentProps) {
   const [selectedYear, setSelectedYear] = useState(currentYear);
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
@@ -216,17 +250,24 @@ export function MonthlyProgressContent({
         const prev = prevMonthData[memberId];
         if (!prev) return;
 
+        // Calculate total stages: each chapter has 60 stages
         const currentJourney =
-          current.journey_chapter * 1000 + current.journey_stage;
+          (current.journey_chapter - 1) * 60 + current.journey_stage;
         const prevJourney =
-          (prev as any).journey_chapter * 1000 + (prev as any).journey_stage;
+          ((prev as any).journey_chapter - 1) * 60 + (prev as any).journey_stage;
         const diff = currentJourney - prevJourney;
 
         if (diff > 0) {
+          // Convert total stages to chapter-stage format
+          const chaptersCompleted = Math.floor(diff / 60);
+          const remainingStages = diff % 60;
+          const displayImprovement = `${chaptersCompleted}-${remainingStages}`;
+
           imps.journey.push({
             memberId,
             member: members.find((m) => m.id === memberId),
             improvement: diff,
+            improvementDisplay: displayImprovement,
             value: `${current.journey_chapter}-${current.journey_stage}`,
           });
         }
@@ -471,6 +512,7 @@ export function MonthlyProgressContent({
                     selectedYear={selectedYear}
                     selectedMonth={selectedMonth}
                     onSave={() => loadProgressData()}
+                    memberBaselineArtifacts={baselineArtifacts[member.id]}
                   />
                 ))
               )}
@@ -714,7 +756,7 @@ function ImprovementSection({
                 {imp.member?.name}
               </span>
               <span className="text-green-400 font-bold">
-                +{imp.improvement}
+                +{imp.improvementDisplay || imp.improvement}
               </span>
             </div>
           ))
@@ -734,16 +776,63 @@ function MonthlyProgressCard({
   selectedYear,
   selectedMonth,
   onSave,
+  memberBaselineArtifacts,
 }: {
   member: Member;
   currentData: MonthlyProgressData | null;
   selectedYear: number;
   selectedMonth: number;
   onSave: () => void;
+  memberBaselineArtifacts?: Record<string, number>;
 }) {
   const [isEditing, setIsEditing] = useState(false);
   const [prevMonthData, setPrevMonthData] =
     useState<MonthlyProgressData | null>(null);
+
+  const buildFormState = (
+    progress: MonthlyProgressData | null,
+    artifacts: Record<string, number>
+  ) => ({
+    journey_chapter: progress?.journey_chapter ?? 1,
+    journey_stage: progress?.journey_stage ?? 1,
+    tos_level: progress?.tos_level ?? 1,
+    ton_level: progress?.ton_level ?? 1,
+    power: progress?.power ?? 0,
+    tomb_elf: progress?.tomb_elf ?? 0,
+    tomb_human: progress?.tomb_human ?? 0,
+    tomb_horde: progress?.tomb_horde ?? 0,
+    tomb_ld: progress?.tomb_ld ?? 0,
+    tomb_undead: progress?.tomb_undead ?? 0,
+    relics: {
+      agility: progress?.relics?.agility ?? [0, 0, 0, 0],
+      intelligence: progress?.relics?.intelligence ?? [0, 0, 0, 0],
+      strength: progress?.relics?.strength ?? [0, 0, 0, 0],
+    },
+    book_progress: progress?.book_progress ?? 0,
+    book2_progress: progress?.book2_progress ?? 0,
+    book3_progress: progress?.book3_progress ?? 0,
+    artifacts: initializeArtifactCounts(artifacts),
+  });
+  const emptyArtifacts = useMemo(() => initializeArtifactCounts(), []);
+  const baselineFromProps = useMemo(
+    () =>
+      memberBaselineArtifacts
+        ? initializeArtifactCounts(memberBaselineArtifacts)
+        : emptyArtifacts,
+    [memberBaselineArtifacts, emptyArtifacts]
+  );
+  const initialArtifacts = deriveArtifacts(currentData, baselineFromProps);
+  const [artifactBaseline, setArtifactBaseline] =
+    useState<Record<string, number>>(initialArtifacts);
+  const [formData, setFormData] = useState(() =>
+    buildFormState(currentData, initialArtifacts)
+  );
+  const previousArtifacts = useMemo(() => {
+    if (prevMonthData?.artifacts) {
+      return initializeArtifactCounts(prevMonthData.artifacts);
+    }
+    return baselineFromProps;
+  }, [prevMonthData, baselineFromProps]);
 
   useEffect(() => {
     // Load previous month data to calculate new artifacts
@@ -766,53 +855,45 @@ function MonthlyProgressCard({
 
     loadPrevMonth();
   }, [selectedYear, selectedMonth, member.id]);
-
-  const [formData, setFormData] = useState({
-    journey_chapter: currentData?.journey_chapter || 1,
-    journey_stage: currentData?.journey_stage || 1,
-    tos_level: currentData?.tos_level || 1,
-    ton_level: currentData?.ton_level || 1,
-    power: currentData?.power || 0,
-    tomb_elf: currentData?.tomb_elf || 0,
-    tomb_human: currentData?.tomb_human || 0,
-    tomb_horde: currentData?.tomb_horde || 0,
-    tomb_ld: currentData?.tomb_ld || 0,
-    tomb_undead: currentData?.tomb_undead || 0,
-    relics: {
-      agility: currentData?.relics?.agility || [0, 0, 0, 0],
-      intelligence: currentData?.relics?.intelligence || [0, 0, 0, 0],
-      strength: currentData?.relics?.strength || [0, 0, 0, 0],
-    },
-    book_progress: currentData?.book_progress || 0,
-    book2_progress: currentData?.book2_progress || 0,
-    book3_progress: currentData?.book3_progress || 0,
-  });
+  const adjustArtifactCount = (artifact: string, delta: number) => {
+    setFormData((prev) => {
+      const current = prev.artifacts?.[artifact] ?? 0;
+      return {
+        ...prev,
+        artifacts: {
+          ...prev.artifacts,
+          [artifact]: Math.max(0, current + delta),
+        },
+      };
+    });
+  };
 
   // Update form data when currentData changes (for editing existing data)
   useEffect(() => {
     if (currentData && !isEditing) {
-      setFormData({
-        journey_chapter: currentData.journey_chapter || 1,
-        journey_stage: currentData.journey_stage || 1,
-        tos_level: currentData.tos_level || 1,
-        ton_level: currentData.ton_level || 1,
-        power: currentData.power || 0,
-        tomb_elf: currentData.tomb_elf || 0,
-        tomb_human: currentData.tomb_human || 0,
-        tomb_horde: currentData.tomb_horde || 0,
-        tomb_ld: currentData.tomb_ld || 0,
-        tomb_undead: currentData.tomb_undead || 0,
-        relics: {
-          agility: currentData.relics?.agility || [0, 0, 0, 0],
-          intelligence: currentData.relics?.intelligence || [0, 0, 0, 0],
-          strength: currentData.relics?.strength || [0, 0, 0, 0],
-        },
-        book_progress: currentData.book_progress || 0,
-        book2_progress: currentData.book2_progress || 0,
-        book3_progress: currentData.book3_progress || 0,
-      });
+      const nextArtifacts = deriveArtifacts(currentData, baselineFromProps);
+      if (!artifactsAreEqual(artifactBaseline, nextArtifacts)) {
+        setArtifactBaseline(nextArtifacts);
+      }
+      setFormData(buildFormState(currentData, nextArtifacts));
     }
-  }, [currentData, isEditing]);
+  }, [currentData, isEditing, artifactBaseline, baselineFromProps]);
+
+  useEffect(() => {
+    if (isEditing && !currentData && prevMonthData) {
+      const nextArtifacts = deriveArtifacts(prevMonthData, baselineFromProps);
+      if (!artifactsAreEqual(artifactBaseline, nextArtifacts)) {
+        setArtifactBaseline(nextArtifacts);
+      }
+      setFormData(buildFormState(prevMonthData, nextArtifacts));
+    }
+  }, [
+    isEditing,
+    currentData,
+    prevMonthData,
+    artifactBaseline,
+    baselineFromProps,
+  ]);
 
   // Calculate improvement for any field
   const getImprovement = (
@@ -824,10 +905,11 @@ function MonthlyProgressCard({
 
     let improvement = "";
     if (fieldName === "journey") {
+      // Calculate total stages: each chapter has 60 stages
       const currentTotal =
-        (current?.journey_chapter || 0) * 1000 + (current?.journey_stage || 0);
+        ((current?.journey_chapter || 0) - 1) * 60 + (current?.journey_stage || 0);
       const prevTotal =
-        (prev.journey_chapter || 0) * 1000 + (prev.journey_stage || 0);
+        ((prev.journey_chapter || 0) - 1) * 60 + (prev.journey_stage || 0);
       const diff = currentTotal - prevTotal;
       if (diff > 0) {
         const chapterDiff = current?.journey_chapter - prev.journey_chapter;
@@ -889,22 +971,21 @@ function MonthlyProgressCard({
       return allArtifacts;
     }
 
-    // If no previous month data, return empty (can't calculate new artifacts)
-    if (!prevMonthData?.artifacts) {
-      return [];
-    }
-
-    // Calculate difference between current and previous month
+    // Calculate difference between current and previous month/baseline
     const newArtifacts: Array<{ name: string; count: number }> = [];
     ARTIFACTS.forEach((artifact) => {
-      const current = currentData.artifacts?.[artifact] || 0;
-      const prev = prevMonthData.artifacts?.[artifact] || 0;
+      const current = currentData.artifacts?.[artifact] ?? 0;
+      const prev = previousArtifacts[artifact] ?? 0;
       const diff = current - prev;
       if (diff > 0) {
         newArtifacts.push({ name: artifact, count: diff });
       }
     });
     return newArtifacts;
+  };
+
+  const incrementArtifactCount = (artifact: string) => {
+    adjustArtifactCount(artifact, 1);
   };
 
   const handleSave = async () => {
@@ -966,28 +1047,14 @@ function MonthlyProgressCard({
               onClick={() => {
                 // If adding new data and we have previous month data, pre-fill the form
                 if (isEmpty && prevMonthData) {
-                  setFormData({
-                    journey_chapter: prevMonthData.journey_chapter || 1,
-                    journey_stage: prevMonthData.journey_stage || 1,
-                    tos_level: prevMonthData.tos_level || 1,
-                    ton_level: prevMonthData.ton_level || 1,
-                    power: prevMonthData.power || 0,
-                    tomb_elf: prevMonthData.tomb_elf || 0,
-                    tomb_human: prevMonthData.tomb_human || 0,
-                    tomb_horde: prevMonthData.tomb_horde || 0,
-                    tomb_ld: prevMonthData.tomb_ld || 0,
-                    tomb_undead: prevMonthData.tomb_undead || 0,
-                    relics: {
-                      agility: prevMonthData.relics?.agility || [0, 0, 0, 0],
-                      intelligence: prevMonthData.relics?.intelligence || [
-                        0, 0, 0, 0,
-                      ],
-                      strength: prevMonthData.relics?.strength || [0, 0, 0, 0],
-                    },
-                    book_progress: prevMonthData.book_progress || 0,
-                    book2_progress: prevMonthData.book2_progress || 0,
-                    book3_progress: prevMonthData.book3_progress || 0,
-                  });
+                  const nextArtifacts = deriveArtifacts(
+                    prevMonthData,
+                    artifactBaseline
+                  );
+                  if (!artifactsAreEqual(artifactBaseline, nextArtifacts)) {
+                    setArtifactBaseline(nextArtifacts);
+                  }
+                  setFormData(buildFormState(prevMonthData, nextArtifacts));
                 }
                 setIsEditing(true);
               }}
@@ -1059,163 +1126,163 @@ function MonthlyProgressCard({
               {/* Tombs: 2x3 grid (5 items) */}
               <div className="p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-sm font-semibold text-slate-300">
-                    Tombs
-                  </span>
+              <span className="text-sm font-semibold text-slate-300">
+                Tombs
+              </span>
                 </div>
                 <div className="grid grid-cols-3 sm:grid-cols-3 gap-2">
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/assetsoul/elf.webp"
-                      alt="Elf"
-                      width={16}
-                      height={16}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-bold text-slate-100">
-                      {currentData?.tomb_elf || 0}
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="/assetsoul/elf.webp"
+                    alt="Elf"
+                    width={16}
+                    height={16}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-bold text-slate-100">
+                    {currentData?.tomb_elf || 0}
+                  </span>
+                  {getImprovement(
+                    "tomb_elf",
+                    currentData?.tomb_elf,
+                    prevMonthData
+                  ) ? (
+                    <span className="text-xs text-green-400 font-bold flex items-center">
+                      <ArrowUpRight className="h-3 w-3" />
+                      {getImprovement(
+                        "tomb_elf",
+                        currentData?.tomb_elf,
+                        prevMonthData
+                      )}
                     </span>
-                    {getImprovement(
-                      "tomb_elf",
-                      currentData?.tomb_elf,
-                      prevMonthData
-                    ) ? (
-                      <span className="text-xs text-green-400 font-bold flex items-center">
-                        <ArrowUpRight className="h-3 w-3" />
-                        {getImprovement(
-                          "tomb_elf",
-                          currentData?.tomb_elf,
-                          prevMonthData
-                        )}
-                      </span>
-                    ) : prevMonthData?.tomb_elf !== undefined ? (
+                  ) : prevMonthData?.tomb_elf !== undefined ? (
                       <span className="text-xs text-slate-500 font-bold">
                         =
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/assetsoul/human.webp"
-                      alt="Human"
-                      width={16}
-                      height={16}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-bold text-slate-100">
-                      {currentData?.tomb_human || 0}
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="/assetsoul/human.webp"
+                    alt="Human"
+                    width={16}
+                    height={16}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-bold text-slate-100">
+                    {currentData?.tomb_human || 0}
+                  </span>
+                  {getImprovement(
+                    "tomb_human",
+                    currentData?.tomb_human,
+                    prevMonthData
+                  ) ? (
+                    <span className="text-xs text-green-400 font-bold flex items-center">
+                      <ArrowUpRight className="h-3 w-3" />
+                      {getImprovement(
+                        "tomb_human",
+                        currentData?.tomb_human,
+                        prevMonthData
+                      )}
                     </span>
-                    {getImprovement(
-                      "tomb_human",
-                      currentData?.tomb_human,
-                      prevMonthData
-                    ) ? (
-                      <span className="text-xs text-green-400 font-bold flex items-center">
-                        <ArrowUpRight className="h-3 w-3" />
-                        {getImprovement(
-                          "tomb_human",
-                          currentData?.tomb_human,
-                          prevMonthData
-                        )}
-                      </span>
-                    ) : prevMonthData?.tomb_human !== undefined ? (
+                  ) : prevMonthData?.tomb_human !== undefined ? (
                       <span className="text-xs text-slate-500 font-bold">
                         =
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/assetsoul/horde.webp"
-                      alt="Horde"
-                      width={16}
-                      height={16}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-bold text-slate-100">
-                      {currentData?.tomb_horde || 0}
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="/assetsoul/horde.webp"
+                    alt="Horde"
+                    width={16}
+                    height={16}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-bold text-slate-100">
+                    {currentData?.tomb_horde || 0}
+                  </span>
+                  {getImprovement(
+                    "tomb_horde",
+                    currentData?.tomb_horde,
+                    prevMonthData
+                  ) ? (
+                    <span className="text-xs text-green-400 font-bold flex items-center">
+                      <ArrowUpRight className="h-3 w-3" />
+                      {getImprovement(
+                        "tomb_horde",
+                        currentData?.tomb_horde,
+                        prevMonthData
+                      )}
                     </span>
-                    {getImprovement(
-                      "tomb_horde",
-                      currentData?.tomb_horde,
-                      prevMonthData
-                    ) ? (
-                      <span className="text-xs text-green-400 font-bold flex items-center">
-                        <ArrowUpRight className="h-3 w-3" />
-                        {getImprovement(
-                          "tomb_horde",
-                          currentData?.tomb_horde,
-                          prevMonthData
-                        )}
-                      </span>
-                    ) : prevMonthData?.tomb_horde !== undefined ? (
+                  ) : prevMonthData?.tomb_horde !== undefined ? (
                       <span className="text-xs text-slate-500 font-bold">
                         =
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/assetsoul/ld.webp"
-                      alt="L/D"
-                      width={12}
-                      height={12}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-bold text-slate-100">
-                      {currentData?.tomb_ld || 0}
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="/assetsoul/ld.webp"
+                    alt="L/D"
+                    width={12}
+                    height={12}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-bold text-slate-100">
+                    {currentData?.tomb_ld || 0}
+                  </span>
+                  {getImprovement(
+                    "tomb_ld",
+                    currentData?.tomb_ld,
+                    prevMonthData
+                  ) ? (
+                    <span className="text-xs text-green-400 font-bold flex items-center">
+                      <ArrowUpRight className="h-3 w-3" />
+                      {getImprovement(
+                        "tomb_ld",
+                        currentData?.tomb_ld,
+                        prevMonthData
+                      )}
                     </span>
-                    {getImprovement(
-                      "tomb_ld",
-                      currentData?.tomb_ld,
-                      prevMonthData
-                    ) ? (
-                      <span className="text-xs text-green-400 font-bold flex items-center">
-                        <ArrowUpRight className="h-3 w-3" />
-                        {getImprovement(
-                          "tomb_ld",
-                          currentData?.tomb_ld,
-                          prevMonthData
-                        )}
-                      </span>
-                    ) : prevMonthData?.tomb_ld !== undefined ? (
+                  ) : prevMonthData?.tomb_ld !== undefined ? (
                       <span className="text-xs text-slate-500 font-bold">
                         =
                       </span>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center gap-1">
-                    <Image
-                      src="/assetsoul/undead.webp"
-                      alt="Undead"
-                      width={16}
-                      height={16}
-                      className="rounded"
-                    />
-                    <span className="text-sm font-bold text-slate-100">
-                      {currentData?.tomb_undead || 0}
+                  ) : null}
+                </div>
+                <div className="flex items-center gap-1">
+                  <Image
+                    src="/assetsoul/undead.webp"
+                    alt="Undead"
+                    width={16}
+                    height={16}
+                    className="rounded"
+                  />
+                  <span className="text-sm font-bold text-slate-100">
+                    {currentData?.tomb_undead || 0}
+                  </span>
+                  {getImprovement(
+                    "tomb_undead",
+                    currentData?.tomb_undead,
+                    prevMonthData
+                  ) ? (
+                    <span className="text-xs text-green-400 font-bold flex items-center">
+                      <ArrowUpRight className="h-3 w-3" />
+                      {getImprovement(
+                        "tomb_undead",
+                        currentData?.tomb_undead,
+                        prevMonthData
+                      )}
                     </span>
-                    {getImprovement(
-                      "tomb_undead",
-                      currentData?.tomb_undead,
-                      prevMonthData
-                    ) ? (
-                      <span className="text-xs text-green-400 font-bold flex items-center">
-                        <ArrowUpRight className="h-3 w-3" />
-                        {getImprovement(
-                          "tomb_undead",
-                          currentData?.tomb_undead,
-                          prevMonthData
-                        )}
-                      </span>
-                    ) : prevMonthData?.tomb_undead !== undefined ? (
+                  ) : prevMonthData?.tomb_undead !== undefined ? (
                       <span className="text-xs text-slate-500 font-bold">
                         =
                       </span>
-                    ) : null}
-                  </div>
+                  ) : null}
                 </div>
               </div>
+            </div>
 
               {/* Relics summary (AGI, INT, STR) */}
               <div className="p-3 rounded-lg border border-slate-700/50 bg-slate-800/20 overflow-hidden">
@@ -1224,98 +1291,98 @@ function MonthlyProgressCard({
                 </span>
                 <div className="mt-2 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src="/assetsoul/type/agility.webp"
-                        alt="Agility"
-                        width={16}
-                        height={16}
-                        className="rounded"
-                      />
+              <div className="flex items-center gap-2">
+                <Image
+                  src="/assetsoul/type/agility.webp"
+                  alt="Agility"
+                  width={16}
+                  height={16}
+                  className="rounded"
+                />
                       <span className="text-xs text-slate-400">AGI</span>
-                    </div>
-                    <div className="flex items-center gap-2">
+              </div>
+              <div className="flex items-center gap-2">
                       {Array.from({ length: 4 }).map((_, idx) => (
                         <div
                           key={`agi-${idx}`}
                           className="flex items-center gap-1"
                         >
-                          <Image
+                  <Image
                             src={`/assetsoul/relics/agi${idx + 1}.webp`}
                             alt={`AGI ${idx + 1}`}
-                            width={14}
-                            height={14}
-                            className="rounded"
-                          />
+                    width={14}
+                    height={14}
+                    className="rounded"
+                  />
                           <span className="text-xs font-bold text-slate-100">
                             {currentData?.relics?.agility?.[idx] || 0}
-                          </span>
-                        </div>
+                  </span>
+                </div>
                       ))}
-                    </div>
-                  </div>
+                </div>
+                </div>
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src="/assetsoul/type/intelligence.webp"
-                        alt="Intelligence"
-                        width={16}
-                        height={16}
-                        className="rounded"
-                      />
+              <div className="flex items-center gap-2">
+                <Image
+                  src="/assetsoul/type/intelligence.webp"
+                  alt="Intelligence"
+                  width={16}
+                  height={16}
+                  className="rounded"
+                />
                       <span className="text-xs text-slate-400">INT</span>
-                    </div>
-                    <div className="flex items-center gap-2">
+              </div>
+              <div className="flex items-center gap-2">
                       {Array.from({ length: 4 }).map((_, idx) => (
                         <div
                           key={`int-${idx}`}
                           className="flex items-center gap-1"
                         >
-                          <Image
+                  <Image
                             src={`/assetsoul/relics/int${idx + 1}.webp`}
                             alt={`INT ${idx + 1}`}
-                            width={14}
-                            height={14}
-                            className="rounded"
-                          />
+                    width={14}
+                    height={14}
+                    className="rounded"
+                  />
                           <span className="text-xs font-bold text-slate-100">
                             {currentData?.relics?.intelligence?.[idx] || 0}
-                          </span>
-                        </div>
+                  </span>
+                </div>
                       ))}
-                    </div>
-                  </div>
+                </div>
+                </div>
                   <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <Image
-                        src="/assetsoul/type/strenght.webp"
-                        alt="Strength"
-                        width={16}
-                        height={16}
-                        className="rounded"
-                      />
+              <div className="flex items-center gap-2">
+                <Image
+                  src="/assetsoul/type/strenght.webp"
+                  alt="Strength"
+                  width={16}
+                  height={16}
+                  className="rounded"
+                />
                       <span className="text-xs text-slate-400">STR</span>
-                    </div>
-                    <div className="flex items-center gap-2">
+              </div>
+              <div className="flex items-center gap-2">
                       {Array.from({ length: 4 }).map((_, idx) => (
                         <div
                           key={`str-${idx}`}
                           className="flex items-center gap-1"
                         >
-                          <Image
+                  <Image
                             src={`/assetsoul/relics/str${idx + 1}.webp`}
                             alt={`STR ${idx + 1}`}
-                            width={14}
-                            height={14}
-                            className="rounded"
-                          />
+                    width={14}
+                    height={14}
+                    className="rounded"
+                  />
                           <span className="text-xs font-bold text-slate-100">
                             {currentData?.relics?.strength?.[idx] || 0}
-                          </span>
-                        </div>
+                  </span>
+                </div>
                       ))}
-                    </div>
-                  </div>
+                </div>
+                </div>
                 </div>
               </div>
             </div>
@@ -1455,11 +1522,9 @@ function MonthlyProgressCard({
                           height={20}
                           className="rounded"
                         />
-                        {artifact.count > 1 && (
-                          <span className="text-xs font-bold text-slate-100">
-                            ×{artifact.count}
+                        <span className="text-xs font-bold text-green-400">
+                          +{artifact.count}
                           </span>
-                        )}
                       </div>
                     ))
                   ) : (
@@ -1861,6 +1926,79 @@ function MonthlyProgressCard({
                   />
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="md:col-span-2 space-y-3">
+            <Label className="text-slate-200 flex items-center gap-2">
+              <Image
+                src="/assetsoul/artifact/branch_of_beginnings.webp"
+                alt="Artifacts"
+                width={18}
+                height={18}
+                className="rounded"
+              />
+              Artifacts
+            </Label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2">
+              {ARTIFACTS.map((artifact) => {
+                const currentCount = formData.artifacts?.[artifact] ?? 0;
+                const previousCount = artifactBaseline[artifact] ?? 0;
+                const delta = currentCount - previousCount;
+                return (
+                  <div
+                    key={artifact}
+                    className="rounded-lg border border-slate-700/50 bg-slate-800/30 p-3 flex flex-col gap-2"
+                  >
+                    <div className="flex items-center gap-3">
+                      <Image
+                        src={`/assetsoul/artifact/${artifact}.webp`}
+                        alt={artifact}
+                        width={32}
+                        height={32}
+                        className="rounded"
+                      />
+                      <span className="text-lg font-semibold text-slate-100">
+                        {currentCount}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 w-8 border-slate-600 hover:bg-slate-700 cursor-pointer"
+                        onClick={() => adjustArtifactCount(artifact, -1)}
+                      >
+                        -1
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-7 w-8 border-slate-600 hover:bg-slate-700 cursor-pointer"
+                        onClick={() => incrementArtifactCount(artifact)}
+                      >
+                        +1
+                      </Button>
+                    </div>
+                    <div className="text-xs text-slate-500">
+                      Prev {previousCount}
+                      {delta > 0 ? (
+                        <span className="text-green-400 font-semibold ml-1">
+                          (+{delta})
+                        </span>
+                      ) : delta < 0 ? (
+                        <span className="text-red-400 font-semibold ml-1">
+                          ({delta})
+                        </span>
+                      ) : (
+                        <span className="ml-1">(0)</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
 

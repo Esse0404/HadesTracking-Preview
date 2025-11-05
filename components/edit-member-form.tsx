@@ -1104,13 +1104,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
-                      src="/assetsoul/relics/agi1.webp"
-                      alt="AGI 1"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                  <Image
+                    src="/assetsoul/relics/agi1.webp"
+                    alt="AGI 1"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Agility 1 (0-60)
                   </Label>
                   <Input
@@ -1132,13 +1132,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
-                      src="/assetsoul/relics/agi2.webp"
-                      alt="AGI 2"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                  <Image
+                    src="/assetsoul/relics/agi2.webp"
+                    alt="AGI 2"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Agility 2 (0-60)
                   </Label>
                   <Input
@@ -1160,13 +1160,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/agi3.webp"
                       alt="AGI 3"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Agility 3 (0-60)
                   </Label>
                   <Input
@@ -1188,13 +1188,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="agility_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/agi4.webp"
                       alt="AGI 4"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Agility 4 (0-60)
                   </Label>
                   <Input
@@ -1218,13 +1218,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/int1.webp"
                       alt="INT 1"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Intelligence 1 (0-60)
                   </Label>
                   <Input
@@ -1246,13 +1246,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/int2.webp"
                       alt="INT 2"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Intelligence 2 (0-60)
                   </Label>
                   <Input
@@ -1274,13 +1274,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/int3.webp"
                       alt="INT 3"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Intelligence 3 (0-60)
                   </Label>
                   <Input
@@ -1302,13 +1302,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="intelligence_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/int4.webp"
                       alt="INT 4"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Intelligence 4 (0-60)
                   </Label>
                   <Input
@@ -1332,13 +1332,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_1"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/str1.webp"
                       alt="STR 1"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Strength 1 (0-60)
                   </Label>
                   <Input
@@ -1360,13 +1360,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_2"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
+                  <Image
                       src="/assetsoul/relics/str2.webp"
                       alt="STR 2"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Strength 2 (0-60)
                   </Label>
                   <Input
@@ -1388,13 +1388,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_3"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
-                      src="/assetsoul/relics/str3.webp"
-                      alt="STR 3"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                  <Image
+                    src="/assetsoul/relics/str3.webp"
+                    alt="STR 3"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Strength 3 (0-60)
                   </Label>
                   <Input
@@ -1416,13 +1416,13 @@ export function EditMemberForm({ member }: { member: Member }) {
                     htmlFor="strength_4"
                     className="text-slate-300 flex items-center gap-2"
                   >
-                    <Image
-                      src="/assetsoul/relics/str4.webp"
-                      alt="STR 4"
-                      width={20}
-                      height={20}
-                      className="rounded"
-                    />
+                  <Image
+                    src="/assetsoul/relics/str4.webp"
+                    alt="STR 4"
+                    width={20}
+                    height={20}
+                    className="rounded"
+                  />
                     Strength 4 (0-60)
                   </Label>
                   <Input

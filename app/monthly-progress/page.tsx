@@ -10,29 +10,6 @@ interface Member {
   power?: number;
 }
 
-interface MonthlyProgress {
-  id: string;
-  member_id: string;
-  year: number;
-  month: number;
-  journey_chapter: number;
-  journey_stage: number;
-  tos_level: number;
-  ton_level: number;
-  power: number;
-  tomb_elf: number;
-  tomb_human: number;
-  tomb_horde: number;
-  tomb_ld: number;
-  tomb_undead: number;
-  relics: {
-    agility: number[];
-    intelligence: number[];
-    strength: number[];
-  };
-  guild_members: Member;
-}
-
 export default async function MonthlyProgressPage() {
   const supabase = await createClient();
 
@@ -44,6 +21,23 @@ export default async function MonthlyProgressPage() {
     .from("guild_members")
     .select("*")
     .order("name");
+
+  const memberIds = (members || []).map((member) => member.id);
+  let baselineArtifacts: Record<string, Record<string, number>> = {};
+
+  if (memberIds.length > 0) {
+    const { data: progressRows } = await supabase
+      .from("progress")
+      .select("member_id, artifacts")
+      .in("member_id", memberIds);
+
+    if (progressRows) {
+      progressRows.forEach((row) => {
+        baselineArtifacts[row.member_id] =
+          (row.artifacts as Record<string, number>) || {};
+      });
+    }
+  }
 
   return (
     <div className="min-h-screen relative">
@@ -67,6 +61,7 @@ export default async function MonthlyProgressPage() {
           members={members || []}
           currentYear={currentYear}
           currentMonth={currentMonth}
+          baselineArtifacts={baselineArtifacts}
         />
       </div>
     </div>

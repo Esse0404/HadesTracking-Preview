@@ -27,6 +27,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 interface Event {
   id: string;
@@ -81,6 +82,7 @@ export default function MimicEventDetailPage({
   const [rankInputs, setRankInputs] = useState<Record<string, string>>({});
   const [rankError, setRankError] = useState("");
   const [isCompleting, setIsCompleting] = useState(false);
+  const [activeMimicTab, setActiveMimicTab] = useState<string>("");
 
   useEffect(() => {
     loadData();
@@ -101,6 +103,13 @@ export default function MimicEventDetailPage({
       setRankError("");
     }
   }, [completeDialogOpen, event, rankings]);
+
+  // Initialize active tab to first mimic when event loads
+  useEffect(() => {
+    if (event && !activeMimicTab) {
+      setActiveMimicTab(event.mimic1);
+    }
+  }, [event, activeMimicTab]);
 
   const loadData = async () => {
     try {
@@ -268,24 +277,22 @@ export default function MimicEventDetailPage({
     return map;
   }, [members, scores, event]);
 
-  // Sort members by total average (average of all 3 mimic totals)
+  // Sort members by selected mimic total
   const sortedMembers = useMemo(() => {
-    if (!event) return members;
-    const mimics = [event.mimic1, event.mimic2, event.mimic3];
+    if (!event || !activeMimicTab) return members;
+
     return [...members].sort((a, b) => {
       const aData = playerDataMap.get(a.id);
       const bData = playerDataMap.get(b.id);
 
       if (!aData || !bData) return 0;
 
-      const aTotalAvg =
-        mimics.reduce((sum, mimic) => sum + (aData.total[mimic] || 0), 0) / 3;
-      const bTotalAvg =
-        mimics.reduce((sum, mimic) => sum + (bData.total[mimic] || 0), 0) / 3;
+      const aTotal = aData.total[activeMimicTab] || 0;
+      const bTotal = bData.total[activeMimicTab] || 0;
 
-      return bTotalAvg - aTotalAvg; // Descending order
+      return bTotal - aTotal; // Descending order
     });
-  }, [members, playerDataMap, event]);
+  }, [members, playerDataMap, event, activeMimicTab]);
 
   // Calculate top 10 totals sum for each mimic
   const top10Totals = useMemo(() => {
@@ -461,16 +468,13 @@ export default function MimicEventDetailPage({
               ))}
             </div>
 
-            {/* Top 10 Totals Sum */}
-            <div className="mb-6 flex gap-4 flex-wrap">
-              {mimics.map((mimic) => (
-                <div
-                  key={`top10-${mimic}`}
-                  className="flex items-center gap-3 px-4 py-3 rounded-lg bg-slate-700/50 border-2 border-slate-600"
-                >
+            {/* Top 10 Totals Sum for Active Mimic */}
+            {activeMimicTab && (
+              <div className="mb-6 flex gap-4 flex-wrap">
+                <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-slate-700/50 border-2 border-orange-500/50">
                   <Image
-                    src={`/assetsoul/${mimic}.webp`}
-                    alt={mimic}
+                    src={`/assetsoul/${activeMimicTab}.webp`}
+                    alt={activeMimicTab}
                     width={32}
                     height={32}
                     className="rounded"
@@ -480,16 +484,39 @@ export default function MimicEventDetailPage({
                       Top 10 Total
                     </div>
                     <div className="text-lg font-bold text-slate-100">
-                      {formatNumber(Math.round(top10Totals[mimic] || 0))}
+                      {formatNumber(Math.round(top10Totals[activeMimicTab] || 0))}
                     </div>
                   </div>
                 </div>
-              ))}
-            </div>
+              </div>
+            )}
 
-            {/* Table */}
-            <div className="overflow-x-auto rounded-lg border border-slate-700">
-              <table className="w-full border-collapse">
+            {/* Tabs for Mimics */}
+            <Tabs value={activeMimicTab} onValueChange={setActiveMimicTab} className="w-full">
+              <TabsList className="grid w-full grid-cols-3 bg-slate-800/50">
+                {mimics.map((mimic) => (
+                  <TabsTrigger
+                    key={mimic}
+                    value={mimic}
+                    className="flex items-center gap-2 text-white data-[state=active]:bg-orange-600 data-[state=active]:text-white"
+                  >
+                    <Image
+                      src={`/assetsoul/${mimic}.webp`}
+                      alt={mimic}
+                      width={20}
+                      height={20}
+                      className="rounded"
+                    />
+                    {mimic}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+
+              {mimics.map((mimic) => (
+                <TabsContent key={mimic} value={mimic} className="mt-6">
+                  {/* Table for this mimic */}
+                  <div className="overflow-x-auto rounded-lg border border-slate-700">
+                    <table className="w-full border-collapse">
                 <thead>
                   <tr className="bg-slate-800/80">
                     <th className="p-4 text-left text-slate-200 font-bold sticky left-0 bg-slate-800/95 border-r border-slate-600 z-10 max-w-[200px]">
@@ -498,7 +525,6 @@ export default function MimicEventDetailPage({
                     {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => (
                       <th
                         key={day}
-                        colSpan={3}
                         className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50"
                       >
                         <div className="flex items-center justify-center gap-2">
@@ -517,37 +543,18 @@ export default function MimicEventDetailPage({
                         </div>
                       </th>
                     ))}
-                    <th
-                      colSpan={3}
-                      className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50"
-                    >
+                    <th className="p-3 text-center text-slate-200 font-bold border-r border-slate-700/50">
                       Total
                     </th>
                     <th className="p-3 text-center text-slate-200 font-bold">
-                      Total Avg
+                      Avg
                     </th>
                   </tr>
                   <tr className="bg-slate-800/30">
                     <th className="sticky left-0 bg-slate-800/90 border-r border-slate-600 max-w-[200px]"></th>
-                    {Array.from({ length: 7 }, (_, i) => i + 1).map((day) =>
-                      mimics.map((mimic) => (
-                        <th
-                          key={`${day}-${mimic}`}
-                          className="p-2 text-center text-xs text-slate-400 border-r border-slate-700/50"
-                        >
-                          <Image
-                            src={`/assetsoul/${mimic}.webp`}
-                            alt={mimic}
-                            width={24}
-                            height={24}
-                            className="mx-auto rounded"
-                          />
-                        </th>
-                      ))
-                    )}
-                    {mimics.map((mimic) => (
+                    {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => (
                       <th
-                        key={`avg-${mimic}`}
+                        key={`${day}-${mimic}`}
                         className="p-2 text-center text-xs text-slate-400 border-r border-slate-700/50"
                       >
                         <Image
@@ -559,7 +566,18 @@ export default function MimicEventDetailPage({
                         />
                       </th>
                     ))}
-                    <th className="p-2 text-center text-xs text-slate-400"></th>
+                    <th className="p-2 text-center text-xs text-slate-400 border-r border-slate-700/50">
+                      <Image
+                        src={`/assetsoul/${mimic}.webp`}
+                        alt={mimic}
+                        width={24}
+                        height={24}
+                        className="mx-auto rounded"
+                      />
+                    </th>
+                    <th className="p-2 text-center text-xs text-slate-400">
+                      Avg
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -589,76 +607,61 @@ export default function MimicEventDetailPage({
                             <span className="truncate">{member.name}</span>
                           </div>
                         </td>
-                        {Array.from({ length: 7 }, (_, i) => i + 1).map((day) =>
-                          mimics.map((mimic) => {
-                            const score = getScore(playerData, day, mimic);
-                            const editKey = `${member.id}-${day}-${mimic}`;
-                            const isEditing = editing === editKey;
-                            const isMax =
-                              score &&
-                              playerData.max[mimic] &&
-                              Number(score) === playerData.max[mimic];
+                        {Array.from({ length: 7 }, (_, i) => i + 1).map((day) => {
+                          const score = getScore(playerData, day, mimic);
+                          const editKey = `${member.id}-${day}-${mimic}`;
+                          const isEditing = editing === editKey;
+                          const isMax =
+                            score &&
+                            playerData.max[mimic] &&
+                            Number(score) === playerData.max[mimic];
 
-                            return (
-                              <td
-                                key={`${day}-${mimic}`}
-                                className={`p-3 border-r border-slate-700/50 text-center ${
-                                  isMax ? "bg-green-500/30 font-bold" : ""
-                                }`}
-                              >
-                                {isEditing ? (
-                                  <Input
-                                    type="text"
-                                    value={editValue}
-                                    onChange={(e) =>
-                                      handleEditValueChange(e.target.value)
-                                    }
-                                    onBlur={() =>
-                                      handleSave(member.id, day, mimic)
-                                    }
-                                    onKeyDown={(e) => {
-                                      if (e.key === "Enter") {
-                                        handleSave(member.id, day, mimic);
-                                      }
-                                    }}
-                                    autoFocus
-                                    className="w-32 mx-auto border-slate-600 bg-slate-800/50 text-slate-100"
-                                  />
-                                ) : (
-                                  <div
-                                    onClick={() =>
-                                      handleEdit(member.id, day, mimic, score)
-                                    }
-                                    className="cursor-pointer hover:bg-slate-800/50 px-2 py-1 rounded text-slate-100"
-                                  >
-                                    {score ? formatNumber(score) : "—"}
-                                  </div>
-                                )}
-                              </td>
-                            );
-                          })
-                        )}
-                        {[event.mimic1, event.mimic2, event.mimic3].map(
-                          (mimic) => (
+                          return (
                             <td
-                              key={`total-${mimic}`}
-                              className="p-3 text-center text-slate-100 font-bold text-lg border-r border-slate-700/50"
+                              key={`${day}-${mimic}`}
+                              className={`p-3 border-r border-slate-700/50 text-center ${
+                                isMax ? "bg-green-500/30 font-bold" : ""
+                              }`}
                             >
-                              {formatNumber(
-                                Math.round(playerData.total[mimic] || 0)
+                              {isEditing ? (
+                                <Input
+                                  type="text"
+                                  value={editValue}
+                                  onChange={(e) =>
+                                    handleEditValueChange(e.target.value)
+                                  }
+                                  onBlur={() =>
+                                    handleSave(member.id, day, mimic)
+                                  }
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      handleSave(member.id, day, mimic);
+                                    }
+                                  }}
+                                  autoFocus
+                                  className="w-32 mx-auto border-slate-600 bg-slate-800/50 text-slate-100"
+                                />
+                              ) : (
+                                <div
+                                  onClick={() =>
+                                    handleEdit(member.id, day, mimic, score)
+                                  }
+                                  className="cursor-pointer hover:bg-slate-800/50 px-2 py-1 rounded text-slate-100"
+                                >
+                                  {score ? formatNumber(score) : "—"}
+                                </div>
                               )}
                             </td>
-                          )
-                        )}
-                        <td className="p-3 text-center text-slate-100 font-bold text-xl">
+                          );
+                        })}
+                        <td className="p-3 text-center text-slate-100 font-bold text-xl border-r border-slate-700/50">
                           {formatNumber(
-                            Math.round(
-                              [event.mimic1, event.mimic2, event.mimic3].reduce(
-                                (sum, mimic) =>
-                                  sum + (playerData.total[mimic] || 0),
-                                0
-                              ) / 3
-                            )
+                            Math.round(playerData.total[mimic] || 0)
+                          )}
+                        </td>
+                        <td className="p-3 text-center text-slate-100 font-bold text-lg">
+                          {formatNumber(
+                            Math.round((playerData.total[mimic] || 0) / 7)
                           )}
                         </td>
                       </tr>
@@ -666,7 +669,10 @@ export default function MimicEventDetailPage({
                   })}
                 </tbody>
               </table>
-            </div>
+                  </div>
+                </TabsContent>
+              ))}
+            </Tabs>
 
             {/* Update Day Scores Dialog */}
             {event && (

@@ -1,6 +1,45 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 
+export async function GET(request: Request) {
+  try {
+    const { searchParams } = new URL(request.url);
+    const memberId = searchParams.get("member_id");
+    const limitParam = searchParams.get("limit");
+
+    if (!memberId) {
+      return NextResponse.json(
+        { error: "member_id is required" },
+        { status: 400 }
+      );
+    }
+
+    const parsedLimit = limitParam ? parseInt(limitParam, 10) : null;
+    const limit =
+      parsedLimit && !Number.isNaN(parsedLimit)
+        ? Math.min(Math.max(parsedLimit, 1), 100)
+        : 1;
+
+    const supabase = await createClient();
+
+    const { data, error } = await supabase
+      .from("progress")
+      .select("member_id, artifacts, updated_at, created_at")
+      .eq("member_id", memberId)
+      .order("created_at", { ascending: false })
+      .limit(limit);
+
+    if (error) {
+      throw error;
+    }
+
+    return NextResponse.json({ progress: data || [] });
+  } catch (error) {
+    console.error("[progress] Error fetching:", error);
+    return NextResponse.json({ error: "Server error" }, { status: 500 });
+  }
+}
+
 export async function POST(request: Request) {
   try {
     const data = await request.json();

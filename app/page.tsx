@@ -156,11 +156,11 @@ export default function HomePage() {
                     />
                     <div className="min-w-0">
                       <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
-                        Rankings
-                      </h2>
-                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                        Compare rankings across all game modes
-                      </p>
+                      Rankings
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Compare rankings across all game modes
+                    </p>
                     </div>
                   </div>
                 </Button>
@@ -179,11 +179,11 @@ export default function HomePage() {
                     />
                     <div className="min-w-0">
                       <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
-                        Mimic Events
-                      </h2>
-                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                        Track monthly mimic events
-                      </p>
+                      Mimic Events
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Track monthly mimic events
+                    </p>
                     </div>
                   </div>
                 </Button>
@@ -202,11 +202,11 @@ export default function HomePage() {
                     />
                     <div className="min-w-0">
                       <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
-                        Guild War (GVG)
-                      </h2>
-                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                        Track guild battles and victories
-                      </p>
+                      Guild War (GVG)
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      Track guild battles and victories
+                    </p>
                     </div>
                   </div>
                 </Button>
@@ -225,11 +225,11 @@ export default function HomePage() {
                     />
                     <div className="min-w-0">
                       <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
-                        Monthly Progress
-                      </h2>
-                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                        View monthly progress tracking
-                      </p>
+                      Monthly Progress
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      View monthly progress tracking
+                    </p>
                     </div>
                   </div>
                 </Button>
@@ -248,11 +248,11 @@ export default function HomePage() {
                     />
                     <div className="min-w-0">
                       <h2 className="text-base md:text-lg lg:text-base font-bold text-slate-100 whitespace-normal">
-                        Guild Members
-                      </h2>
-                      <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
-                        View and manage guild member progress
-                      </p>
+                      Guild Members
+                    </h2>
+                    <p className="text-xs md:text-sm lg:text-xs text-slate-300 whitespace-normal">
+                      View and manage guild member progress
+                    </p>
                     </div>
                   </div>
                 </Button>
